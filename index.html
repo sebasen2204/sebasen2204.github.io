@@ -360,6 +360,7 @@
         </div>
       </div>
 
+      <input id="menu-photo-input" type="file" accept="image/*" class="hidden">
       <div id="menu-cards-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
 
       <div class="bg-tiza rounded-2xl p-5 border border-cacao/10 shadow-sm space-y-3">
@@ -378,7 +379,8 @@
           <h2 class="font-display text-xl text-cacao">Recetas y Costos (Copy of Galletas)</h2>
           <p class="text-xs text-cacao/65">Modo lectura protegido; usa Editar para modificar precios o cantidades</p>
         </div>
-        <div class="flex items-center gap-2">
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" id="btn-add-recipe" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-cereza text-white">+ Nueva Receta</button>
           <label for="recipe-batch" class="text-xs font-semibold">Escalar lote:</label>
           <select id="recipe-batch" class="bg-tiza border border-cacao/15 rounded-lg px-2.5 py-1.5 text-xs font-semibold">
             <option value="1">1x Tanda</option>
@@ -649,6 +651,7 @@
         horneado: [],
         objetivos: JSON.parse(JSON.stringify(DEFAULT_OBJETIVOS)),
         comprasChecked: {},
+        customPhotos: {},
         splits: [40, 35, 25],
         deductPartners: true,
         proj: {
@@ -1161,18 +1164,24 @@
     });
 
     // --- MENU ---
+    let pendingPhotoProdId = null;
+
     function renderMenu() {
       const bcv = appState.bcv;
-      const photoMap = { chispas: PHOTO_CHISPAS, rol: PHOTO_ROL };
+      const photoMap = { chispas: PHOTO_CHISPAS, rol: PHOTO_ROL, ...(appState.customPhotos || {}) };
       document.getElementById('menu-cards-grid').innerHTML = appState.catalog.map(it => {
         const bs = ceil50(it.priceUsd * bcv);
         const net = it.priceUsd - it.costUsd;
         const photoSrc = photoMap[it.id] || '';
         const mediaHtml = photoSrc
-          ? `<img src="${photoSrc}" alt="${it.name}" class="w-full h-36 object-cover rounded-xl mb-3 border border-cacao/10">`
-          : `<div class="w-full h-36 rounded-xl mb-3 bg-crema/70 border-2 border-dashed border-cacao/20 flex flex-col items-center justify-center text-cacao/45">
-               <span class="text-2xl">📷</span>
-               <span class="text-[11px] font-semibold uppercase tracking-wide mt-1">Por definir</span>
+          ? `<div class="relative mb-3">
+               <img src="${photoSrc}" alt="${it.name}" class="w-full h-36 object-cover rounded-xl border border-cacao/10">
+               <button type="button" data-pid="${it.id}" class="btn-upload-photo absolute bottom-2 right-2 px-2 py-1 rounded-lg bg-cacao/80 text-crema text-[10px] font-semibold hover:bg-cacao transition">📷 Cambiar</button>
+             </div>`
+          : `<div class="w-full h-36 rounded-xl mb-3 bg-crema/70 border-2 border-dashed border-cacao/20 flex flex-col items-center justify-center text-cacao/55 gap-1.5">
+               <span class="text-xl">📷</span>
+               <span class="text-[11px] font-semibold uppercase tracking-wide">Por definir</span>
+               <button type="button" data-pid="${it.id}" class="btn-upload-photo px-2.5 py-1 rounded-lg bg-naranja text-white text-[11px] font-semibold hover:bg-naranja/90 transition">+ Subir Foto</button>
              </div>`;
         return `
           <div class="bg-tiza rounded-2xl p-4 border border-cacao/10 shadow-sm flex flex-col justify-between">
@@ -1197,6 +1206,42 @@
       document.getElementById('wa-menu-text').value =
         `🍪 *MENÚ KE RIKURA* (Tasa BCV: ${fmtBs(bcv)}/$)\n\n*PRODUCTOS INDIVIDUALES:*\n${prods}\n\n*COMBOS ESPECIALES:*\n${combos}\n\n📲 Pedidos por encargo en Guarenas-Guatire · @kerikura.ve`;
     }
+
+    document.getElementById('menu-cards-grid').addEventListener('click', e => {
+      const btn = e.target.closest('.btn-upload-photo');
+      if (btn) {
+        pendingPhotoProdId = btn.dataset.pid;
+        const inp = document.getElementById('menu-photo-input');
+        inp.value = '';
+        inp.click();
+      }
+    });
+
+    document.getElementById('menu-photo-input').addEventListener('change', e => {
+      const file = e.target.files && e.target.files[0];
+      if (!file || !pendingPhotoProdId) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        const img = new Image();
+        img.onload = () => {
+          const maxW = 420;
+          const scale = Math.min(1, maxW / img.width);
+          const canvas = document.createElement('canvas');
+          canvas.width = Math.round(img.width * scale);
+          canvas.height = Math.round(img.height * scale);
+          canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+          const compressed = canvas.toDataURL('image/jpeg', 0.78);
+          if (!appState.customPhotos) appState.customPhotos = {};
+          appState.customPhotos[pendingPhotoProdId] = compressed;
+          pendingPhotoProdId = null;
+          saveState();
+          renderMenu();
+          showToast('Foto guardada en el menú');
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
 
     document.getElementById('btn-copy-wa').addEventListener('click', () => {
       const ta = document.getElementById('wa-menu-text');
@@ -1281,6 +1326,55 @@
           </div>`;
       }).join('');
     }
+    document.getElementById('btn-add-recipe').addEventListener('click', () => {
+      openModal('+ Nueva Receta', `
+        <input id="nr-name" type="text" placeholder="Nombre de la receta (ej. Galletas Red Velvet)" class="w-full rounded-lg bg-crema border border-cacao/15 p-2">
+        <input id="nr-yield" type="text" placeholder="Rendimiento (ej. 12 galletas / 6 paq.)" class="w-full rounded-lg bg-crema border border-cacao/15 p-2">
+        <div class="text-xs font-semibold text-cacao/70 pt-1">Primer ingrediente (luego puedes añadir más):</div>
+        <div class="grid grid-cols-2 gap-2">
+          <input id="nr-ing-name" type="text" placeholder="Ingrediente (ej. Harina)" class="rounded-lg bg-crema border border-cacao/15 p-2">
+          <input id="nr-ing-brand" type="text" placeholder="Marca" class="rounded-lg bg-crema border border-cacao/15 p-2">
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <input id="nr-ing-price" type="number" step="0.01" placeholder="Precio Paq. (Bs)" class="rounded-lg bg-crema border border-cacao/15 p-2">
+          <input id="nr-ing-pqty" type="number" step="1" placeholder="Cant. Paq. (ej. 900)" class="rounded-lg bg-crema border border-cacao/15 p-2">
+        </div>
+        <div class="grid grid-cols-3 gap-2">
+          <input id="nr-ing-uqty" type="number" step="0.1" placeholder="Usado 1x" class="rounded-lg bg-crema border border-cacao/15 p-2">
+          <input id="nr-ing-unit" type="text" value="g" placeholder="Unidad" class="rounded-lg bg-crema border border-cacao/15 p-2">
+          <input id="nr-ing-prov" type="text" placeholder="Proveedor" class="rounded-lg bg-crema border border-cacao/15 p-2">
+        </div>
+        <button type="button" id="btn-save-nr" class="w-full py-2 rounded-lg bg-cereza text-white font-bold">Crear Receta y Seguir Editando</button>
+      `);
+      document.getElementById('btn-save-nr').addEventListener('click', () => {
+        const name = document.getElementById('nr-name').value.trim();
+        if (!name) return;
+        const id = 'rec_' + Date.now();
+        const ingName = document.getElementById('nr-ing-name').value.trim();
+        const ingredients = ingName ? [{
+          name: ingName,
+          brand: document.getElementById('nr-ing-brand').value.trim() || 'Genérica',
+          pkgPriceBs: parseFloat(document.getElementById('nr-ing-price').value) || 0,
+          pkgQty: Math.max(1, parseFloat(document.getElementById('nr-ing-pqty').value) || 1),
+          usedQty: parseFloat(document.getElementById('nr-ing-uqty').value) || 1,
+          unit: document.getElementById('nr-ing-unit').value.trim() || 'g',
+          provider: document.getElementById('nr-ing-prov').value.trim() || 'Por definir'
+        }] : [];
+        appState.recipes.push({
+          id,
+          name,
+          yieldDesc: document.getElementById('nr-yield').value.trim() || '1 tanda',
+          ingredients
+        });
+        selectedRecipeId = id;
+        recipeEditMode = true;
+        saveState();
+        closeModal();
+        renderRecipes();
+        showToast('Receta creada. Añade más ingredientes si necesitas');
+      });
+    });
+
     document.getElementById('recipe-batch').addEventListener('change', renderRecipes);
     document.getElementById('recipe-selector-btns').addEventListener('click', e => {
       const btn = e.target.closest('.recipe-sel-btn');
@@ -1353,7 +1447,11 @@
 
     // --- COMPRAS SEMANALES ---
     function renderShopping() {
-      const filter = document.getElementById('shopping-filter').value;
+      const filterEl = document.getElementById('shopping-filter');
+      const prevVal = filterEl.value;
+      filterEl.innerHTML = appState.recipes.map(r => `<option value="${r.id}">${r.name}</option>`).join('') + '<option value="all">Todas las recetas</option>';
+      if ([...filterEl.options].some(o => o.value === prevVal)) filterEl.value = prevVal;
+      const filter = filterEl.value;
       const list = filter === 'all' ? appState.recipes : appState.recipes.filter(r => r.id === filter);
       const pendingHtml = [], doneHtml = [];
       let pendBs = 0, totalBs = 0;
