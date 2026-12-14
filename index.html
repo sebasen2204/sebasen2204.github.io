@@ -542,6 +542,7 @@
         </div>
         <button type="button" id="btn-add-goal" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-cereza text-white">+ Nuevo Objetivo</button>
       </div>
+      <div id="goals-filters" class="flex flex-wrap gap-1.5"></div>
       <div id="goals-list" class="bg-tiza rounded-2xl p-5 border border-cacao/10 shadow-sm"></div>
     </section>
   </main>
@@ -1733,28 +1734,144 @@
     });
 
     // --- OBJETIVOS ---
+    const GOAL_CATEGORIES = ['Marca y Redes', 'Finanzas y Precios', 'Operaciones', 'Producción', 'Ventas', 'General'];
+    let goalCategoryFilter = 'Todas';
+
+    function escapeGoalHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function openGoalModal(editIndex = null) {
+      const isEdit = editIndex !== null && appState.objetivos[editIndex];
+      const item = isEdit ? appState.objetivos[editIndex] : { category: 'Marca y Redes', title: '', detail: '', priority: 'Alta' };
+      const currentCat = item.category || 'Marca y Redes';
+      const isCustomCat = currentCat && !GOAL_CATEGORIES.includes(currentCat);
+      const catOptions = GOAL_CATEGORIES.map(c => `<option value="${c}" ${currentCat === c ? 'selected' : ''}>${c}</option>`).join('') +
+        `<option value="__otra__" ${isCustomCat ? 'selected' : ''}>Otra categoría...</option>`;
+
+      openModal(isEdit ? 'Editar Objetivo' : '+ Nuevo Objetivo', `
+        <div class="space-y-1">
+          <label for="gl-title" class="text-xs font-semibold text-cacao/80">Título</label>
+          <input id="gl-title" type="text" value="${escapeGoalHtml(item.title)}" placeholder="Ej. Publicar 3 Reels esta semana" class="w-full rounded-lg bg-crema border border-cacao/15 p-2">
+        </div>
+        <div class="space-y-1">
+          <label for="gl-detail" class="text-xs font-semibold text-cacao/80">Descripción</label>
+          <textarea id="gl-detail" rows="3" placeholder="Detalles o pasos para lograrlo (opcional)" class="w-full rounded-lg bg-crema border border-cacao/15 p-2">${escapeGoalHtml(item.detail || '')}</textarea>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div class="space-y-1">
+            <label for="gl-cat" class="text-xs font-semibold text-cacao/80">Categoría</label>
+            <select id="gl-cat" class="w-full rounded-lg bg-crema border border-cacao/15 p-2">${catOptions}</select>
+          </div>
+          <div class="space-y-1">
+            <label for="gl-prio" class="text-xs font-semibold text-cacao/80">Prioridad</label>
+            <select id="gl-prio" class="w-full rounded-lg bg-crema border border-cacao/15 p-2">
+              <option value="Alta" ${item.priority === 'Alta' ? 'selected' : ''}>Prioridad Alta</option>
+              <option value="Media" ${item.priority === 'Media' ? 'selected' : ''}>Prioridad Media</option>
+              <option value="Baja" ${item.priority === 'Baja' ? 'selected' : ''}>Prioridad Baja</option>
+            </select>
+          </div>
+        </div>
+        <div id="gl-cat-custom-wrap" class="space-y-1 ${isCustomCat ? '' : 'hidden'}">
+          <label for="gl-cat-custom" class="text-xs font-semibold text-cacao/80">Nombre de la categoría</label>
+          <input id="gl-cat-custom" type="text" value="${isCustomCat ? escapeGoalHtml(currentCat) : ''}" placeholder="Ej. Empaque, Alianzas..." class="w-full rounded-lg bg-crema border border-cacao/15 p-2">
+        </div>
+        <button type="button" id="btn-save-gl" class="w-full py-2 rounded-lg bg-cereza text-white font-bold">${isEdit ? 'Guardar Cambios' : 'Guardar Objetivo'}</button>
+      `);
+
+      const catSelect = document.getElementById('gl-cat');
+      const customWrap = document.getElementById('gl-cat-custom-wrap');
+      const customInput = document.getElementById('gl-cat-custom');
+      catSelect.addEventListener('change', () => {
+        if (catSelect.value === '__otra__') {
+          customWrap.classList.remove('hidden');
+          customInput.focus();
+        } else {
+          customWrap.classList.add('hidden');
+        }
+      });
+
+      document.getElementById('btn-save-gl').addEventListener('click', () => {
+        const title = document.getElementById('gl-title').value.trim();
+        if (!title) {
+          showToast('Escribe un título para el objetivo');
+          return;
+        }
+        const detail = document.getElementById('gl-detail').value.trim();
+        const priority = document.getElementById('gl-prio').value;
+        const category = catSelect.value === '__otra__'
+          ? (customInput.value.trim() || 'General')
+          : catSelect.value;
+
+        if (isEdit) {
+          appState.objetivos[editIndex] = { ...appState.objetivos[editIndex], category, title, detail, priority };
+          showToast('Objetivo actualizado');
+        } else {
+          appState.objetivos.unshift({ category, title, detail, priority, done: false });
+          showToast('Objetivo guardado');
+        }
+        saveState();
+        closeModal();
+        renderObjetivos();
+      });
+    }
+
     function renderObjetivos() {
+      const filtersEl = document.getElementById('goals-filters');
       const el = document.getElementById('goals-list');
-      if (!appState.objetivos.length) {
-        el.innerHTML = '<p class="text-xs text-cacao/60">Lista de objetivos vacía. Toca "+ Nuevo Objetivo" para añadir tus metas.</p>';
+      const cats = ['Todas', ...Array.from(new Set(appState.objetivos.map(g => g.category).filter(Boolean)))];
+      if (!cats.includes(goalCategoryFilter)) goalCategoryFilter = 'Todas';
+
+      filtersEl.innerHTML = cats.map(c => {
+        const active = c === goalCategoryFilter;
+        return `<button type="button" data-cat="${escapeGoalHtml(c)}" class="goal-filter-btn px-3 py-1 rounded-full text-xs font-semibold transition ${active ? 'bg-cacao text-crema' : 'bg-tiza text-cacao/75 border border-cacao/15 hover:bg-crema'}">${escapeGoalHtml(c)}</button>`;
+      }).join('');
+
+      const indexedGoals = appState.objetivos
+        .map((g, i) => ({ g, i }))
+        .filter(({ g }) => goalCategoryFilter === 'Todas' || g.category === goalCategoryFilter);
+
+      if (!indexedGoals.length) {
+        el.innerHTML = '<p class="text-xs text-cacao/60">No hay objetivos en esta categoría. Toca "+ Nuevo Objetivo" para añadir tus metas.</p>';
         return;
       }
-      el.innerHTML = appState.objetivos.map((g, i) => `
-        <div class="py-3 border-b border-cacao/10 flex items-start justify-between gap-3 text-sm">
-          <label class="flex items-start gap-2.5 cursor-pointer flex-1">
+
+      el.innerHTML = indexedGoals.map(({ g, i }) => {
+        const prioClass = g.priority === 'Alta'
+          ? 'bg-cereza/15 text-cereza'
+          : g.priority === 'Media'
+            ? 'bg-dorado/40 text-cacao'
+            : 'bg-cacao/10 text-cacao/70';
+        return `
+        <div class="py-3 border-b border-cacao/10 last:border-b-0 flex items-start justify-between gap-3 text-sm">
+          <label class="flex items-start gap-2.5 cursor-pointer flex-1 min-w-0">
             <input type="checkbox" data-i="${i}" class="goal-check w-4 h-4 mt-1 shrink-0" ${g.done ? 'checked' : ''}>
-            <div>
+            <div class="min-w-0">
               <div class="flex flex-wrap items-center gap-1.5 mb-0.5">
-                ${g.category ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-naranja/15 text-naranja uppercase">${g.category}</span>` : ''}
-                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${g.priority === 'Alta' ? 'bg-cereza/15 text-cereza' : 'bg-dorado/40 text-cacao'}">${g.priority}</span>
+                ${g.category ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-naranja/15 text-naranja uppercase">${escapeGoalHtml(g.category)}</span>` : ''}
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${prioClass}">${escapeGoalHtml(g.priority)}</span>
               </div>
-              <div class="${g.done ? 'line-through text-cacao/50' : 'font-semibold text-cacao'}">${g.title}</div>
-              ${g.detail ? `<div class="text-xs text-cacao/65 mt-0.5">${g.detail}</div>` : ''}
+              <div class="${g.done ? 'line-through text-cacao/50' : 'font-semibold text-cacao'}">${escapeGoalHtml(g.title)}</div>
+              ${g.detail ? `<div class="text-xs text-cacao/65 mt-0.5 whitespace-pre-line">${escapeGoalHtml(g.detail)}</div>` : ''}
             </div>
           </label>
-          <button type="button" data-i="${i}" class="del-goal text-xs text-cereza font-semibold shrink-0 mt-1">Borrar</button>
-        </div>`).join('');
+          <div class="flex items-center gap-2.5 shrink-0 mt-1">
+            <button type="button" data-i="${i}" class="edit-goal text-xs text-cacao/75 hover:text-cacao font-semibold">Editar</button>
+            <button type="button" data-i="${i}" class="del-goal text-xs text-cereza font-semibold">Borrar</button>
+          </div>
+        </div>`;
+      }).join('');
     }
+    document.getElementById('goals-filters').addEventListener('click', e => {
+      const btn = e.target.closest('.goal-filter-btn');
+      if (!btn) return;
+      goalCategoryFilter = btn.dataset.cat;
+      renderObjetivos();
+    });
     document.getElementById('goals-list').addEventListener('change', e => {
       if (e.target.classList.contains('goal-check')) {
         appState.objetivos[parseInt(e.target.dataset.i, 10)].done = e.target.checked;
@@ -1763,7 +1880,9 @@
       }
     });
     document.getElementById('goals-list').addEventListener('click', e => {
-      if (e.target.classList.contains('del-goal')) {
+      if (e.target.classList.contains('edit-goal')) {
+        openGoalModal(parseInt(e.target.dataset.i, 10));
+      } else if (e.target.classList.contains('del-goal')) {
         appState.objetivos.splice(parseInt(e.target.dataset.i, 10), 1);
         saveState();
         renderObjetivos();
@@ -1976,20 +2095,7 @@
     });
 
     document.getElementById('btn-add-goal').addEventListener('click', () => {
-      openModal('+ Nuevo Objetivo', `
-        <input id="gl-title" type="text" placeholder="Descripción del objetivo" class="w-full rounded-lg bg-crema border border-cacao/15 p-2">
-        <select id="gl-prio" class="w-full rounded-lg bg-crema border border-cacao/15 p-2">
-          <option value="Alta">Prioridad Alta</option>
-          <option value="Media">Prioridad Media</option>
-        </select>
-        <button type="button" id="btn-save-gl" class="w-full py-2 rounded-lg bg-cereza text-white font-bold">Guardar Objetivo</button>
-      `);
-      document.getElementById('btn-save-gl').addEventListener('click', () => {
-        const title = document.getElementById('gl-title').value.trim();
-        if (!title) return;
-        appState.objetivos.unshift({ title, priority: document.getElementById('gl-prio').value, done: false });
-        saveState(); closeModal(); renderObjetivos(); showToast('Objetivo guardado');
-      });
+      openGoalModal();
     });
 
     function renderCurrentTab() {
