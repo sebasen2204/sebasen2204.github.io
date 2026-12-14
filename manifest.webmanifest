@@ -1,10 +1,10 @@
 {
-  "name": "Ke Rikura — Espacio Privado",
+  "name": "Ke Rikura · Gestión Integral",
   "short_name": "Ke Rikura",
   "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#FFF8E7",
-  "theme_color": "#FFF8E7",
+  "theme_color": "#2C1816",
   "icons": [
     {
       "src": "icon-192.png",
