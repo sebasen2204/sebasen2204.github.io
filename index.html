@@ -571,7 +571,7 @@
       { category: 'Finanzas y Precios', title: 'Cobrar saldos pendientes y registrar la semana actual en Lista de pagos', detail: 'Registrar cobros pendientes y mantener al día la semana en curso.', priority: 'Alta', done: false },
       { category: 'Operaciones', title: 'Planificar producción, bandejas y compras antes del viernes', detail: 'Escalar recetas en gramos según pedidos de la semana para evitar faltantes.', priority: 'Media', done: false }
     ];
-    const SHEETS_URL_KEY = 'kerikura_sheets_url';
+    const SHEETS_URL_KEY = 'ke_rikura_sync_url';
 
     function getMondayKey(date = new Date()) {
       const d = new Date(date);
@@ -688,18 +688,63 @@
     let recipeEditMode = false;
     let shoppingMult = 1;
 
+    function getSheetsUrl() {
+      try { return localStorage.getItem(SHEETS_URL_KEY) || ''; } catch (e) { return ''; }
+    }
+
+    function updateSyncBadge(text) {
+      const btn = document.getElementById('btn-open-sheets');
+      if (btn) btn.textContent = text;
+    }
+
+    async function syncToCloud() {
+      const url = getSheetsUrl();
+      if (!url) return;
+      updateSyncBadge('⏳ Guardando...');
+      try {
+        const payload = { ...appState, kerikuraV3: true };
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        });
+        if (res.ok) updateSyncBadge('☁️ Sincronizado');
+        else updateSyncBadge('⚠️ Error Sync');
+      } catch (e) {
+        updateSyncBadge('⚠️ Sin conexión');
+      }
+    }
+
+    async function syncFromCloud(silent = false) {
+      const url = getSheetsUrl();
+      if (!url) return;
+      updateSyncBadge('⏳ Cargando...');
+      try {
+        const res = await fetch(url);
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+        if (data && data.kerikuraV3) {
+          appState = { ...appState, ...data, proj: { ...appState.proj, ...(data.proj || {}) } };
+          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(appState)); } catch (e) {}
+          document.getElementById('global-bcv').value = appState.bcv;
+          renderCurrentTab();
+          if (!silent) showToast('Datos cargados desde Google Sheets');
+        } else {
+          await syncToCloud();
+          if (!silent) showToast('Estado limpio subido a Google Sheets');
+        }
+        updateSyncBadge('☁️ Sincronizado');
+      } catch (e) {
+        updateSyncBadge('⚠️ Error Sync');
+        if (!silent) showToast('No se pudo conectar con Google Sheets');
+      }
+    }
+
     function saveState() {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
       } catch (e) {}
-      const url = getSheetsUrl();
-      if (url) {
-        fetch(url, { method: 'POST', mode: 'no-cors', body: JSON.stringify(appState) }).catch(() => {});
-      }
-    }
-
-    function getSheetsUrl() {
-      try { return localStorage.getItem(SHEETS_URL_KEY) || ''; } catch (e) { return ''; }
+      syncToCloud();
     }
 
     function showToast(msg) {
@@ -1640,19 +1685,39 @@
 
     document.getElementById('btn-open-sheets').addEventListener('click', () => {
       const cur = getSheetsUrl();
-      openModal('☁️ Conectar Google Sheets', `
-        <p class="text-xs text-cacao/70">Pega la URL de tu Google Apps Script (/exec) para sincronizar entre iPad y teléfono.</p>
+      openModal('☁️ Sincronizar con Google Sheets', `
+        <p class="text-xs text-cacao/70">Pega la URL de tu Google Apps Script (<code>/exec</code>) para sincronizar entre iPad y teléfono.</p>
         <input id="inp-sheets-url" type="url" value="${cur}" placeholder="https://script.google.com/macros/s/.../exec" class="w-full rounded-lg bg-crema border border-cacao/15 p-2 text-xs">
-        <div class="flex justify-end gap-2">
-          <button type="button" id="btn-save-sheets" class="px-4 py-2 rounded-lg bg-cancha text-white text-xs font-bold">Guardar y Sincronizar</button>
+        <div class="flex flex-wrap justify-between items-center gap-2 pt-1">
+          <button type="button" id="btn-disconnect-sheets" class="px-3 py-2 rounded-lg text-xs font-semibold text-cereza hover:bg-cereza/10">Desconectar</button>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" id="btn-pull-sheets" class="px-3 py-2 rounded-lg bg-crema border border-cacao/15 text-cacao text-xs font-bold">Traer de Sheets</button>
+            <button type="button" id="btn-save-sheets" class="px-4 py-2 rounded-lg bg-cancha text-white text-xs font-bold">Guardar y Subir</button>
+          </div>
         </div>
       `);
-      document.getElementById('btn-save-sheets').addEventListener('click', () => {
+      document.getElementById('btn-save-sheets').addEventListener('click', async () => {
         const u = document.getElementById('inp-sheets-url').value.trim();
         try { localStorage.setItem(SHEETS_URL_KEY, u); } catch (e) {}
-        saveState();
         closeModal();
-        showToast('Enlace de Sheets guardado');
+        if (u) {
+          await syncToCloud();
+          showToast('Conectado y sincronizado con Google Sheets');
+        }
+      });
+      document.getElementById('btn-pull-sheets').addEventListener('click', async () => {
+        const u = document.getElementById('inp-sheets-url').value.trim();
+        if (u) {
+          try { localStorage.setItem(SHEETS_URL_KEY, u); } catch (e) {}
+        }
+        closeModal();
+        await syncFromCloud(false);
+      });
+      document.getElementById('btn-disconnect-sheets').addEventListener('click', () => {
+        try { localStorage.removeItem(SHEETS_URL_KEY); } catch (e) {}
+        updateSyncBadge('☁️ Conectar Sheets');
+        closeModal();
+        showToast('Desconectado de Google Sheets');
       });
     });
 
@@ -1844,6 +1909,10 @@
     window.addEventListener('load', () => {
       document.getElementById('global-bcv').value = appState.bcv;
       renderCurrentTab();
+      if (getSheetsUrl()) {
+        updateSyncBadge('☁️ Sincronizado');
+        syncFromCloud(true);
+      }
     });
   </script>
 </body>
