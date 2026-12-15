@@ -85,6 +85,7 @@
         <button type="button" data-tab="menu" class="nav-tab shrink-0 px-3 py-1.5 rounded-lg text-xs font-medium bg-white/10 text-crema hover:bg-white/20 transition">🍪 Menú</button>
         <button type="button" data-tab="recetas" class="nav-tab shrink-0 px-3 py-1.5 rounded-lg text-xs font-medium bg-white/10 text-crema hover:bg-white/20 transition">📋 Recetas</button>
         <button type="button" data-tab="compras" class="nav-tab shrink-0 px-3 py-1.5 rounded-lg text-xs font-medium bg-white/10 text-crema hover:bg-white/20 transition">🛒 Compras</button>
+        <button type="button" data-tab="inventario" class="nav-tab shrink-0 px-3 py-1.5 rounded-lg text-xs font-medium bg-white/10 text-crema hover:bg-white/20 transition">📦 Inventario</button>
         <button type="button" data-tab="produccion" class="nav-tab shrink-0 px-3 py-1.5 rounded-lg text-xs font-medium bg-white/10 text-crema hover:bg-white/20 transition">🔥 Producción</button>
         <button type="button" data-tab="pagos" class="nav-tab shrink-0 px-3 py-1.5 rounded-lg text-xs font-medium bg-white/10 text-crema hover:bg-white/20 transition">💳 Pagos</button>
         <button type="button" data-tab="socios" class="nav-tab shrink-0 px-3 py-1.5 rounded-lg text-xs font-medium bg-white/10 text-crema hover:bg-white/20 transition">🤝 Socios</button>
@@ -436,11 +437,77 @@
       </div>
 
       <div class="bg-tiza rounded-2xl p-5 border border-cacao/10 shadow-sm space-y-4">
-        <h3 class="font-display text-base text-cereza">Pendientes por comprar</h3>
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h3 class="font-display text-base text-cereza">Pendientes por comprar</h3>
+          <button type="button" id="btn-shop-check-all" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-cancha text-white hover:bg-cancha/90 transition">✓ Comprar todo y pasar a Inventario</button>
+        </div>
         <div id="shopping-pending" class="space-y-2"></div>
 
-        <h3 class="font-display text-base text-cancha pt-3 border-t border-cacao/15">✅ Ya comprados esta semana</h3>
+        <h3 class="font-display text-base text-cancha pt-3 border-t border-cacao/15">✅ Ya comprados esta semana (sumados al Inventario)</h3>
         <div id="shopping-done" class="space-y-2"></div>
+      </div>
+    </section>
+
+    <!-- 5B. INVENTARIO -->
+    <section id="panel-inventario" class="tab-panel hidden space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 class="font-display text-xl text-cacao">📦 Inventario de Insumos</h2>
+          <p class="text-xs text-cacao/65">Conectado con Compras (suma al marcar ✓) y Recetas (descuenta al marcar Realizada)</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" id="btn-inv-import-recipes" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-crema border border-cacao/15 text-cacao hover:bg-dorado/30 transition">📋 Cargar lista base de recetas</button>
+          <button type="button" id="btn-inv-add" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-cereza hover:bg-cereza/90 text-white shadow-sm transition">+ Añadir al Inventario</button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div class="bg-tiza rounded-2xl p-4 border border-cacao/10 shadow-sm">
+          <div class="text-xs font-semibold text-cacao/65 uppercase">Ítems Registrados</div>
+          <div id="inv-kpi-total" class="font-display text-2xl font-bold text-cacao tabular-nums mt-0.5">0</div>
+        </div>
+        <div class="bg-tiza rounded-2xl p-4 border border-cancha/20 shadow-sm">
+          <div class="text-xs font-semibold text-cacao/65 uppercase">Con Stock Disponible</div>
+          <div id="inv-kpi-ok" class="font-display text-2xl font-bold text-cancha tabular-nums mt-0.5">0</div>
+        </div>
+        <div class="bg-tiza rounded-2xl p-4 border border-cereza/20 shadow-sm">
+          <div class="text-xs font-semibold text-cacao/65 uppercase">Stock Bajo / Agotado</div>
+          <div id="inv-kpi-low" class="font-display text-2xl font-bold text-cereza tabular-nums mt-0.5">0</div>
+        </div>
+      </div>
+
+      <div class="bg-tiza rounded-2xl p-4 sm:p-5 border border-cacao/10 shadow-sm space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <h3 class="font-display text-base text-cacao">🔥 ¿Qué puedo hacer ahora con mi inventario?</h3>
+          <span class="text-[11px] text-cacao/60">Cálculo para 1× tanda</span>
+        </div>
+        <div id="inv-recipes-ready" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5"></div>
+      </div>
+
+      <div class="bg-tiza rounded-2xl p-4 sm:p-5 border border-cacao/10 shadow-sm space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h3 class="font-display text-base text-cacao">Stock Actual</h3>
+          <div class="flex flex-wrap items-center gap-2">
+            <input id="inv-search" type="search" placeholder="Buscar ingrediente o insumo..." class="bg-crema border border-cacao/15 rounded-lg px-3 py-1.5 text-xs w-48 sm:w-56 focus:outline-none focus:border-naranja">
+            <select id="inv-filter" class="bg-crema border border-cacao/15 rounded-lg px-2.5 py-1.5 text-xs font-semibold">
+              <option value="all">Todos</option>
+              <option value="ok">Con stock</option>
+              <option value="low">Stock bajo / agotado</option>
+              <option value="Ingrediente">Ingredientes</option>
+              <option value="Empaque">Empaques</option>
+              <option value="Otro">Otros</option>
+            </select>
+          </div>
+        </div>
+        <div id="inv-list" class="space-y-2"></div>
+      </div>
+
+      <div class="bg-tiza rounded-2xl p-4 sm:p-5 border border-cacao/10 shadow-sm space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <h3 class="font-display text-base text-cacao">🕒 Movimientos Recientes (Compras y Recetas)</h3>
+          <button type="button" id="btn-inv-clear-log" class="text-xs font-semibold text-cacao/60 hover:text-cereza transition">Limpiar historial</button>
+        </div>
+        <div id="inv-movements" class="space-y-1.5 text-xs"></div>
       </div>
     </section>
 
@@ -652,6 +719,10 @@
         horneado: [],
         objetivos: JSON.parse(JSON.stringify(DEFAULT_OBJETIVOS)),
         comprasChecked: {},
+        comprasAddedToInv: {},
+        inventario: [],
+        invMovements: [],
+        recetasRealizadas: [],
         customPhotos: {},
         splits: [40, 35, 25],
         deductPartners: true,
@@ -670,11 +741,21 @@
           if (parsed.weekKey !== base.weekKey) {
             parsed.weekKey = base.weekKey;
             parsed.comprasChecked = {};
+            parsed.comprasAddedToInv = {};
             if (Array.isArray(parsed.socios)) {
               parsed.socios.forEach(s => { s.paidThisWeekUsd = 0; s.pendingReset = false; });
             }
           }
-          return { ...base, ...parsed, proj: { ...base.proj, ...(parsed.proj || {}) } };
+          return {
+            ...base,
+            ...parsed,
+            comprasChecked: parsed.comprasChecked || {},
+            comprasAddedToInv: parsed.comprasAddedToInv || {},
+            inventario: Array.isArray(parsed.inventario) ? parsed.inventario : [],
+            invMovements: Array.isArray(parsed.invMovements) ? parsed.invMovements : [],
+            recetasRealizadas: Array.isArray(parsed.recetasRealizadas) ? parsed.recetasRealizadas : [],
+            proj: { ...base.proj, ...(parsed.proj || {}) }
+          };
         }
       } catch (e) {}
       return base;
@@ -1263,14 +1344,20 @@
       const toRender = activeList.length ? activeList : appState.recipes.slice(0, 1);
       document.getElementById('recipes-container').innerHTML = toRender.map(r => {
         const totalBs = r.ingredients.reduce((s, ing) => s + ((ing.pkgPriceBs / Math.max(1, ing.pkgQty)) * ing.usedQty * mult), 0);
+        const stockCheck = getRecipeStockCheck(r, mult);
+        const doneCount = (appState.recetasRealizadas || []).filter(x => x.recipeId === r.id).length;
         return `
           <div class="bg-tiza rounded-2xl p-5 border ${recipeEditMode ? 'border-naranja ring-2 ring-naranja/25' : 'border-cacao/10'} shadow-sm overflow-x-auto space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <h3 class="font-display text-lg text-cacao">${r.name}</h3>
+                <div class="flex flex-wrap items-center gap-2">
+                  <h3 class="font-display text-lg text-cacao">${r.name}</h3>
+                  ${doneCount > 0 ? `<span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-cancha/15 text-cancha">Realizada ${doneCount}×</span>` : ''}
+                </div>
                 <p class="text-xs text-cacao/65">Rendimiento (${mult}x): ${r.yieldDesc} · Costo tanda: <strong>${fmtBs(totalBs)}</strong> (${fmtUSD(totalBs / appState.bcv)})</p>
               </div>
-              <div class="flex items-center gap-2">
+              <div class="flex flex-wrap items-center gap-2">
+                ${!recipeEditMode ? `<button type="button" data-rid="${r.id}" class="btn-realizar-receta px-3 py-1.5 rounded-lg text-xs font-bold transition ${stockCheck.canMake ? 'bg-cancha hover:bg-cancha/90 text-white shadow-sm' : 'bg-dorado/40 text-cacao border border-cacao/20 hover:bg-dorado/60'}">✅ Realizada (${mult}x)</button>` : ''}
                 ${recipeEditMode ? `<button type="button" data-rid="${r.id}" class="btn-add-ing px-3 py-1.5 rounded-lg text-xs font-semibold bg-naranja text-white">+ Añadir Ingrediente</button>` : ''}
                 <button type="button" id="btn-toggle-recipe-edit" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition ${recipeEditMode ? 'bg-cancha text-white' : 'bg-crema border border-cacao/15 text-cacao hover:bg-dorado/30'}">
                   ${recipeEditMode ? '✅ Guardar y Bloquear' : '✏️ Editar Receta'}
@@ -1284,6 +1371,7 @@
                   <th class="py-1.5 px-2">Precio Paq. (Bs)</th>
                   <th class="py-1.5 px-2">Cant. Paq.</th>
                   <th class="py-1.5 px-2">Usado (${recipeEditMode ? '1x' : mult + 'x'})</th>
+                  ${!recipeEditMode ? '<th class="py-1.5 px-2">Stock Inv.</th>' : ''}
                   <th class="py-1.5 px-2">Costo Real</th>
                   <th class="py-1.5 pl-2">Proveedor</th>
                   ${recipeEditMode ? '<th class="py-1.5 pl-2 text-right">Quitar</th>' : ''}
@@ -1292,12 +1380,17 @@
               <tbody class="divide-y divide-cacao/10 tabular-nums">
                 ${r.ingredients.map((ing, idx) => {
                   const cost = (ing.pkgPriceBs / Math.max(1, ing.pkgQty)) * ing.usedQty * mult;
+                  const sc = stockCheck.items[idx];
                   if (!recipeEditMode) {
+                    const stockBadge = sc && sc.ok
+                      ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-cancha/15 text-cancha">${fmtInvQty(sc.available)} ${ing.unit} ✓</span>`
+                      : `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-cereza/15 text-cereza">${fmtInvQty(sc ? sc.available : 0)} ${ing.unit} (faltan ${fmtInvQty(sc ? sc.missing : ing.usedQty * mult)})</span>`;
                     return `<tr>
                       <td class="py-1.5 pr-3 font-medium">${ing.name} <span class="text-xs text-cacao/55">(${ing.brand})</span></td>
                       <td class="py-1.5 px-2">${fmtBs(ing.pkgPriceBs)}</td>
                       <td class="py-1.5 px-2">${ing.pkgQty} ${ing.unit}</td>
                       <td class="py-1.5 px-2 font-semibold">${ing.usedQty * mult} ${ing.unit}</td>
+                      <td class="py-1.5 px-2">${stockBadge}</td>
                       <td class="py-1.5 px-2 text-cancha font-semibold">${fmtBs(cost)}</td>
                       <td class="py-1.5 pl-2 text-cacao/70">${ing.provider}</td>
                     </tr>`;
@@ -1423,6 +1516,10 @@
             saveState(); closeModal(); renderRecipes(); showToast('Ingrediente añadido');
           }
         });
+      } else if (e.target.closest('.btn-realizar-receta')) {
+        const rid = e.target.closest('.btn-realizar-receta').dataset.rid;
+        const mult = parseInt(document.getElementById('recipe-batch').value, 10) || 1;
+        realizarReceta(rid, mult);
       } else if (e.target.classList.contains('del-rec-ing')) {
         const rid = e.target.dataset.rid;
         const idx = parseInt(e.target.dataset.idx, 10);
@@ -1475,13 +1572,14 @@
           totalBs += multPriceBs;
           if (!checked) pendBs += multPriceBs;
 
+          const curInv = getInvStockFor(ing.name, ing.unit);
           const row = `
             <div class="flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl bg-crema border border-cacao/10 text-xs sm:text-sm">
               <label class="flex items-center gap-2.5 cursor-pointer min-w-0">
-                <input type="checkbox" data-key="${key}" class="shop-check w-4 h-4 rounded" ${checked ? 'checked' : ''}>
+                <input type="checkbox" data-key="${key}" data-rid="${r.id}" data-idx="${idx}" class="shop-check w-4 h-4 rounded" ${checked ? 'checked' : ''}>
                 <div>
                   <span class="${checked ? 'line-through text-cacao/50' : 'font-semibold text-cacao'}">${shoppingMult > 1 ? `<span class="text-cereza font-bold">${shoppingMult}×</span> ` : ''}${ing.name} (${multQty.toLocaleString('es-VE')} ${ing.unit})</span>
-                  <span class="block text-[11px] text-cacao/65 tabular-nums">Total ${shoppingMult}×: <strong>${fmtBs(multPriceBs)}</strong> (${fmtUSD(multPriceBs / appState.bcv)})</span>
+                  <span class="block text-[11px] text-cacao/65 tabular-nums">Total ${shoppingMult}×: <strong>${fmtBs(multPriceBs)}</strong> (${fmtUSD(multPriceBs / appState.bcv)}) · <span class="${curInv > 0 ? 'text-cancha font-semibold' : 'text-cacao/50'}">En Inv: ${fmtInvQty(curInv)} ${ing.unit}</span></span>
                 </div>
               </label>
               <div class="flex flex-wrap items-center gap-2">
@@ -1511,9 +1609,69 @@
         renderShopping();
       }
     });
+    document.getElementById('btn-shop-check-all').addEventListener('click', () => {
+      const filter = document.getElementById('shopping-filter').value;
+      const list = filter === 'all' ? appState.recipes : appState.recipes.filter(r => r.id === filter);
+      let count = 0;
+      list.forEach(r => {
+        r.ingredients.forEach((ing, idx) => {
+          const key = `${r.id}_${idx}`;
+          if (!appState.comprasChecked[key]) {
+            appState.comprasChecked[key] = true;
+            const addedQty = ing.pkgQty * shoppingMult;
+            addToInventory({
+              name: ing.name,
+              qty: addedQty,
+              unit: ing.unit,
+              brand: ing.brand,
+              category: ing.name.toLowerCase().includes('bolsa') || ing.name.toLowerCase().includes('caja') ? 'Empaque' : 'Ingrediente',
+              sourceLabel: `Compra (${r.name})`
+            });
+            appState.comprasAddedToInv[key] = { name: ing.name, qty: addedQty, unit: ing.unit };
+            count++;
+          }
+        });
+      });
+      if (count > 0) {
+        saveState();
+        renderShopping();
+        showToast(`✅ ${count} ítems comprados y sumados al Inventario`);
+      } else {
+        showToast('Todos los ítems visibles ya estaban comprados');
+      }
+    });
+
     document.getElementById('panel-compras').addEventListener('change', e => {
       if (e.target.classList.contains('shop-check')) {
-        appState.comprasChecked[e.target.dataset.key] = e.target.checked;
+        const key = e.target.dataset.key;
+        const rid = e.target.dataset.rid;
+        const idx = parseInt(e.target.dataset.idx, 10);
+        const isChecked = e.target.checked;
+        appState.comprasChecked[key] = isChecked;
+        const rec = appState.recipes.find(r => r.id === rid);
+        const ing = rec && rec.ingredients[idx];
+        if (ing) {
+          if (isChecked) {
+            const addedQty = ing.pkgQty * shoppingMult;
+            addToInventory({
+              name: ing.name,
+              qty: addedQty,
+              unit: ing.unit,
+              brand: ing.brand,
+              category: ing.name.toLowerCase().includes('bolsa') || ing.name.toLowerCase().includes('caja') ? 'Empaque' : 'Ingrediente',
+              sourceLabel: `Compra (${rec.name})`
+            });
+            appState.comprasAddedToInv[key] = { name: ing.name, qty: addedQty, unit: ing.unit };
+            showToast(`✅ ${ing.name} (+${fmtInvQty(addedQty)} ${ing.unit}) añadido al Inventario`);
+          } else {
+            const prev = appState.comprasAddedToInv[key];
+            if (prev) {
+              deductFromInventory(prev.name, prev.qty, prev.unit, `Desmarcado en Compras (${rec.name})`);
+              delete appState.comprasAddedToInv[key];
+              showToast(`↩️ ${ing.name} (-${fmtInvQty(prev.qty)} ${prev.unit}) revertido del Inventario`);
+            }
+          }
+        }
         saveState();
         renderShopping();
       } else if (e.target.classList.contains('shop-edit')) {
@@ -2098,12 +2256,405 @@
       openGoalModal();
     });
 
+
+    // --- INVENTARIO (CONECTADO CON COMPRAS Y RECETAS) ---
+    function normalizeInvName(str) {
+      return String(str || '').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    }
+    function normalizeInvUnit(u) {
+      return String(u || 'uds').trim().toLowerCase();
+    }
+    function fmtInvQty(n) {
+      const val = Math.round((Number(n) || 0) * 100) / 100;
+      return val.toLocaleString('es-VE', { maximumFractionDigits: 2 });
+    }
+    function convertInvQty(qty, fromUnit, toUnit) {
+      const f = normalizeInvUnit(fromUnit);
+      const t = normalizeInvUnit(toUnit);
+      if (f === t) return qty;
+      if (f === 'kg' && t === 'g') return qty * 1000;
+      if (f === 'g' && t === 'kg') return qty / 1000;
+      if ((f === 'l' || f === 'lt' || f === 'litro' || f === 'litros') && t === 'ml') return qty * 1000;
+      if (f === 'ml' && (t === 'l' || t === 'lt' || t === 'litro' || t === 'litros')) return qty / 1000;
+      return null;
+    }
+    function findInvItem(name, unit) {
+      const targetName = normalizeInvName(name);
+      const exact = appState.inventario.find(it => normalizeInvName(it.name) === targetName && normalizeInvUnit(it.unit) === normalizeInvUnit(unit));
+      if (exact) return exact;
+      return appState.inventario.find(it => normalizeInvName(it.name) === targetName && convertInvQty(1, unit, it.unit) !== null) || null;
+    }
+    function getInvStockFor(name, unit) {
+      const item = findInvItem(name, unit);
+      if (!item) return 0;
+      const converted = convertInvQty(item.qty, item.unit, unit);
+      return converted !== null ? Math.max(0, converted) : Math.max(0, item.qty);
+    }
+    function logInvMovement(type, label, deltaText) {
+      appState.invMovements.unshift({
+        id: 'mov_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        type,
+        label,
+        deltaText,
+        time: new Date().toLocaleString('es-VE', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })
+      });
+      if (appState.invMovements.length > 40) appState.invMovements.length = 40;
+    }
+    function addToInventory({ name, qty, unit = 'g', brand = '', category = 'Ingrediente', minQty = 0, sourceLabel = 'Manual' }) {
+      const addVal = Math.max(0, Number(qty) || 0);
+      if (!name || !name.trim()) return;
+      let item = findInvItem(name, unit);
+      if (item) {
+        const conv = convertInvQty(addVal, unit, item.unit);
+        const finalAdd = conv !== null ? conv : addVal;
+        item.qty = Math.round((item.qty + finalAdd) * 100) / 100;
+        if (brand && !item.brand) item.brand = brand;
+        item.updatedAt = new Date().toISOString();
+      } else {
+        item = {
+          id: 'inv_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+          name: name.trim(),
+          qty: Math.round(addVal * 100) / 100,
+          unit: (unit || 'uds').trim(),
+          minQty: Number(minQty) || 0,
+          category: category || 'Ingrediente',
+          brand: (brand || '').trim(),
+          updatedAt: new Date().toISOString()
+        };
+        appState.inventario.push(item);
+      }
+      logInvMovement('in', `${item.name} · ${sourceLabel}`, `+${fmtInvQty(addVal)} ${unit}`);
+    }
+    function deductFromInventory(name, qty, unit, sourceLabel = 'Receta') {
+      const subVal = Math.max(0, Number(qty) || 0);
+      const item = findInvItem(name, unit);
+      if (!item) return false;
+      const conv = convertInvQty(subVal, unit, item.unit);
+      const finalSub = conv !== null ? conv : subVal;
+      item.qty = Math.max(0, Math.round((item.qty - finalSub) * 100) / 100);
+      item.updatedAt = new Date().toISOString();
+      logInvMovement('out', `${item.name} · ${sourceLabel}`, `-${fmtInvQty(subVal)} ${unit}`);
+      return true;
+    }
+    function getRecipeStockCheck(recipe, mult = 1) {
+      const items = (recipe.ingredients || []).map(ing => {
+        const needed = Math.round((ing.usedQty * mult) * 100) / 100;
+        const available = Math.round(getInvStockFor(ing.name, ing.unit) * 100) / 100;
+        const missing = Math.max(0, Math.round((needed - available) * 100) / 100);
+        return {
+          name: ing.name,
+          unit: ing.unit,
+          needed,
+          available,
+          missing,
+          ok: available >= needed
+        };
+      });
+      return {
+        canMake: items.length > 0 && items.every(i => i.ok),
+        items
+      };
+    }
+    function realizarReceta(rid, mult = 1) {
+      const rec = appState.recipes.find(r => r.id === rid);
+      if (!rec) return;
+      const check = getRecipeStockCheck(rec, mult);
+      if (!check.canMake) {
+        const missingList = check.items.filter(i => !i.ok);
+        openModal(`⚠️ Stock insuficiente: ${rec.name} (${mult}x)`, `
+          <p class="text-xs text-cacao/75">No se descontó nada del inventario porque faltan estos ingredientes para preparar <strong>${mult}×</strong> tanda:</p>
+          <div class="space-y-2 max-h-60 overflow-y-auto">
+            ${missingList.map(m => `
+              <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-cereza/10 border border-cereza/20 text-xs">
+                <div>
+                  <div class="font-bold text-cacao">${m.name}</div>
+                  <div class="text-cacao/70">Necesitas: <strong>${fmtInvQty(m.needed)} ${m.unit}</strong> · Tienes: <strong>${fmtInvQty(m.available)} ${m.unit}</strong></div>
+                </div>
+                <span class="px-2 py-1 rounded-lg bg-cereza text-white font-bold shrink-0">Faltan ${fmtInvQty(m.missing)} ${m.unit}</span>
+              </div>
+            `).join('')}
+          </div>
+          <div class="flex flex-wrap gap-2 pt-2">
+            <button type="button" id="btn-go-shop-from-rec" class="flex-1 py-2 px-3 rounded-lg bg-cereza text-white text-xs font-bold">🛒 Ir a Compras (${rec.name})</button>
+            <button type="button" id="btn-go-inv-from-rec" class="flex-1 py-2 px-3 rounded-lg bg-crema border border-cacao/15 text-cacao text-xs font-bold">📦 Ir a Inventario</button>
+          </div>
+        `);
+        document.getElementById('btn-go-shop-from-rec').addEventListener('click', () => {
+          closeModal();
+          document.getElementById('shopping-filter').value = rec.id;
+          document.querySelector('.nav-tab[data-tab="compras"]').click();
+        });
+        document.getElementById('btn-go-inv-from-rec').addEventListener('click', () => {
+          closeModal();
+          document.querySelector('.nav-tab[data-tab="inventario"]').click();
+        });
+        return;
+      }
+
+      rec.ingredients.forEach(ing => {
+        deductFromInventory(ing.name, ing.usedQty * mult, ing.unit, `Receta: ${rec.name} (${mult}x)`);
+      });
+      appState.recetasRealizadas.unshift({
+        id: 'done_' + Date.now(),
+        recipeId: rec.id,
+        recipeName: rec.name,
+        mult,
+        date: new Date().toISOString()
+      });
+      saveState();
+      renderRecipes();
+      showToast(`🎉 ¡${rec.name} (${mult}x) realizada! Ingredientes descontados del inventario.`);
+    }
+
+    function openAddInvModal(editId = null) {
+      const existing = editId ? appState.inventario.find(i => i.id === editId) : null;
+      const knownIngredients = Array.from(new Set(appState.recipes.flatMap(r => r.ingredients.map(i => i.name))));
+      openModal(existing ? '✏️ Editar Ítem de Inventario' : '+ Añadir al Inventario', `
+        <input id="inv-m-name" list="inv-known-list" type="text" value="${existing ? existing.name : ''}" placeholder="Nombre (ej. Harina, Cacao, Bolsas)" class="w-full rounded-lg bg-crema border border-cacao/15 p-2 text-sm">
+        <datalist id="inv-known-list">
+          ${knownIngredients.map(n => `<option value="${n}">`).join('')}
+        </datalist>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block text-[11px] font-semibold text-cacao/70 mb-1">Cantidad en Stock</label>
+            <input id="inv-m-qty" type="number" step="0.1" min="0" value="${existing ? existing.qty : ''}" placeholder="Ej. 900" class="w-full rounded-lg bg-crema border border-cacao/15 p-2 text-sm">
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-cacao/70 mb-1">Unidad</label>
+            <input id="inv-m-unit" type="text" value="${existing ? existing.unit : 'g'}" placeholder="g, ml, uds, kg" class="w-full rounded-lg bg-crema border border-cacao/15 p-2 text-sm">
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block text-[11px] font-semibold text-cacao/70 mb-1">Categoría</label>
+            <select id="inv-m-cat" class="w-full rounded-lg bg-crema border border-cacao/15 p-2 text-sm">
+              <option value="Ingrediente" ${!existing || existing.category === 'Ingrediente' ? 'selected' : ''}>Ingrediente</option>
+              <option value="Empaque" ${existing && existing.category === 'Empaque' ? 'selected' : ''}>Empaque</option>
+              <option value="Otro" ${existing && existing.category === 'Otro' ? 'selected' : ''}>Otro</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-cacao/70 mb-1">Alerta Stock Bajo (opcional)</label>
+            <input id="inv-m-min" type="number" step="1" min="0" value="${existing ? existing.minQty : 0}" placeholder="0" class="w-full rounded-lg bg-crema border border-cacao/15 p-2 text-sm">
+          </div>
+        </div>
+        <input id="inv-m-brand" type="text" value="${existing ? (existing.brand || '') : ''}" placeholder="Marca o detalle (opcional)" class="w-full rounded-lg bg-crema border border-cacao/15 p-2 text-sm">
+        <button type="button" id="btn-inv-save-modal" class="w-full py-2.5 rounded-lg bg-cereza text-white font-bold text-sm">${existing ? 'Guardar Cambios' : 'Añadir al Inventario'}</button>
+      `);
+      document.getElementById('btn-inv-save-modal').addEventListener('click', () => {
+        const name = document.getElementById('inv-m-name').value.trim();
+        if (!name) return;
+        const qty = Math.max(0, parseFloat(document.getElementById('inv-m-qty').value) || 0);
+        const unit = document.getElementById('inv-m-unit').value.trim() || 'uds';
+        const category = document.getElementById('inv-m-cat').value;
+        const minQty = Math.max(0, parseFloat(document.getElementById('inv-m-min').value) || 0);
+        const brand = document.getElementById('inv-m-brand').value.trim();
+        if (existing) {
+          const prevQty = existing.qty;
+          existing.name = name;
+          existing.qty = qty;
+          existing.unit = unit;
+          existing.category = category;
+          existing.minQty = minQty;
+          existing.brand = brand;
+          existing.updatedAt = new Date().toISOString();
+          if (qty !== prevQty) {
+            const diff = qty - prevQty;
+            logInvMovement(diff >= 0 ? 'in' : 'out', `${name} · Ajuste manual`, `${diff >= 0 ? '+' : ''}${fmtInvQty(diff)} ${unit}`);
+          }
+          showToast('Ítem actualizado en Inventario');
+        } else {
+          addToInventory({ name, qty, unit, category, minQty, brand, sourceLabel: 'Añadido manual' });
+          showToast(`✅ ${name} (${fmtInvQty(qty)} ${unit}) añadido al Inventario`);
+        }
+        saveState();
+        closeModal();
+        renderInventario();
+      });
+    }
+
+    function renderInventario() {
+      const items = appState.inventario || [];
+      const totalItems = items.length;
+      const okItems = items.filter(i => i.qty > (i.minQty || 0)).length;
+      const lowItems = items.filter(i => i.qty <= (i.minQty || 0)).length;
+
+      document.getElementById('inv-kpi-total').textContent = totalItems;
+      document.getElementById('inv-kpi-ok').textContent = okItems;
+      document.getElementById('inv-kpi-low').textContent = lowItems;
+
+      document.getElementById('inv-recipes-ready').innerHTML = appState.recipes.map(r => {
+        const sc = getRecipeStockCheck(r, 1);
+        const missingCount = sc.items.filter(i => !i.ok).length;
+        return `
+          <div class="p-3 rounded-xl border ${sc.canMake ? 'bg-cancha/10 border-cancha/30' : 'bg-crema border-cacao/10'} flex flex-col justify-between gap-2">
+            <div>
+              <div class="text-xs font-bold text-cacao">${r.name}</div>
+              <div class="text-[11px] font-semibold mt-0.5 ${sc.canMake ? 'text-cancha' : 'text-cereza'}">
+                ${sc.canMake ? '✅ Listo para hacer (1×)' : `⚠️ Faltan ${missingCount} ingrediente${missingCount === 1 ? '' : 's'}`}
+              </div>
+            </div>
+            <div class="flex gap-1.5">
+              <button type="button" data-rid="${r.id}" class="inv-jump-rec flex-1 py-1 px-2 rounded-lg text-[11px] font-semibold bg-tiza border border-cacao/15 hover:bg-dorado/20">Ver receta</button>
+              ${!sc.canMake ? `<button type="button" data-rid="${r.id}" class="inv-jump-shop flex-1 py-1 px-2 rounded-lg text-[11px] font-semibold bg-cereza text-white">Comprar</button>` : ''}
+            </div>
+          </div>`;
+      }).join('');
+
+      const q = normalizeInvName(document.getElementById('inv-search').value);
+      const filter = document.getElementById('inv-filter').value;
+      const filtered = items.filter(it => {
+        if (q && !normalizeInvName(it.name).includes(q) && !normalizeInvName(it.brand || '').includes(q)) return false;
+        if (filter === 'ok') return it.qty > (it.minQty || 0);
+        if (filter === 'low') return it.qty <= (it.minQty || 0);
+        if (['Ingrediente', 'Empaque', 'Otro'].includes(filter)) return (it.category || 'Ingrediente') === filter;
+        return true;
+      });
+
+      const listEl = document.getElementById('inv-list');
+      if (!filtered.length) {
+        listEl.innerHTML = `<div class="p-6 text-center rounded-xl bg-crema border border-dashed border-cacao/20 text-xs text-cacao/65">
+          ${items.length === 0 ? 'Tu inventario está vacío. Haz clic en <strong>+ Añadir al Inventario</strong> o marca productos en <strong>🛒 Compras</strong> para sumarlos aquí.' : 'No hay ítems que coincidan con tu búsqueda.'}
+        </div>`;
+      } else {
+        listEl.innerHTML = filtered.map(it => {
+          const isZero = it.qty <= 0;
+          const isLow = !isZero && it.qty <= (it.minQty || 0);
+          const badge = isZero
+            ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-cereza/15 text-cereza">Agotado</span>'
+            : (isLow
+              ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-dorado/40 text-cacao">Stock bajo</span>'
+              : '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-cancha/15 text-cancha">Disponible</span>');
+          const step = ['g', 'ml'].includes(normalizeInvUnit(it.unit)) ? 50 : 1;
+          return `
+            <div class="flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl bg-crema border border-cacao/10 text-xs sm:text-sm">
+              <div class="min-w-0">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span class="font-bold text-cacao">${it.name}</span>
+                  ${badge}
+                  <span class="px-1.5 py-0.5 rounded bg-tiza border border-cacao/10 text-[10px] text-cacao/70">${it.category || 'Ingrediente'}</span>
+                </div>
+                ${it.brand ? `<div class="text-[11px] text-cacao/60">${it.brand}</div>` : ''}
+              </div>
+              <div class="flex flex-wrap items-center gap-1.5">
+                <button type="button" data-id="${it.id}" data-delta="-${step}" class="inv-step w-7 h-7 rounded-lg bg-tiza border border-cacao/15 font-bold hover:bg-cereza/10">-</button>
+                <input type="number" step="0.1" min="0" data-id="${it.id}" value="${it.qty}" class="inv-qty-input w-20 px-2 py-1 rounded-lg bg-tiza border border-cacao/15 text-center font-bold tabular-nums text-xs">
+                <span class="text-xs font-semibold text-cacao/70 w-8">${it.unit}</span>
+                <button type="button" data-id="${it.id}" data-delta="${step}" class="inv-step w-7 h-7 rounded-lg bg-tiza border border-cacao/15 font-bold hover:bg-cancha/10">+</button>
+                <button type="button" data-id="${it.id}" class="inv-edit-btn px-2 py-1 rounded-lg text-xs font-semibold text-cacao/70 hover:bg-dorado/30" title="Editar">✏️</button>
+                <button type="button" data-id="${it.id}" class="inv-del-btn px-2 py-1 rounded-lg text-xs font-bold text-cereza hover:bg-cereza/10" title="Eliminar">✕</button>
+              </div>
+            </div>`;
+        }).join('');
+      }
+
+      const movs = appState.invMovements || [];
+      document.getElementById('inv-movements').innerHTML = movs.length
+        ? movs.slice(0, 12).map(m => `
+            <div class="flex items-center justify-between gap-2 px-3 py-1.5 rounded-lg bg-crema border border-cacao/10">
+              <div class="min-w-0 truncate">
+                <span class="font-semibold ${m.type === 'in' ? 'text-cancha' : 'text-cereza'}">${m.deltaText}</span>
+                <span class="text-cacao/80 ml-1.5">${m.label}</span>
+              </div>
+              <span class="text-[11px] text-cacao/50 shrink-0 tabular-nums">${m.time}</span>
+            </div>`).join('')
+        : '<p class="text-xs text-cacao/55">Aún no hay movimientos registrados.</p>';
+    }
+
+    document.getElementById('btn-inv-add').addEventListener('click', () => openAddInvModal());
+    document.getElementById('btn-inv-import-recipes').addEventListener('click', () => {
+      let added = 0;
+      appState.recipes.forEach(r => {
+        r.ingredients.forEach(ing => {
+          if (!findInvItem(ing.name, ing.unit)) {
+            addToInventory({
+              name: ing.name,
+              qty: 0,
+              unit: ing.unit,
+              brand: ing.brand,
+              category: ing.name.toLowerCase().includes('bolsa') || ing.name.toLowerCase().includes('caja') ? 'Empaque' : 'Ingrediente',
+              sourceLabel: 'Plantilla de recetas'
+            });
+            added++;
+          }
+        });
+      });
+      saveState();
+      renderInventario();
+      showToast(added > 0 ? `📋 ${added} ingredientes base agregados (en 0 para editar)` : 'Todos los ingredientes de recetas ya están en tu inventario');
+    });
+    document.getElementById('inv-search').addEventListener('input', renderInventario);
+    document.getElementById('inv-filter').addEventListener('change', renderInventario);
+    document.getElementById('btn-inv-clear-log').addEventListener('click', () => {
+      appState.invMovements = [];
+      saveState();
+      renderInventario();
+    });
+    document.getElementById('panel-inventario').addEventListener('click', e => {
+      const stepBtn = e.target.closest('.inv-step');
+      if (stepBtn) {
+        const item = appState.inventario.find(i => i.id === stepBtn.dataset.id);
+        if (item) {
+          const delta = parseFloat(stepBtn.dataset.delta) || 0;
+          item.qty = Math.max(0, Math.round((item.qty + delta) * 100) / 100);
+          logInvMovement(delta >= 0 ? 'in' : 'out', `${item.name} · Ajuste rápido`, `${delta >= 0 ? '+' : ''}${fmtInvQty(delta)} ${item.unit}`);
+          saveState();
+          renderInventario();
+        }
+        return;
+      }
+      const editBtn = e.target.closest('.inv-edit-btn');
+      if (editBtn) {
+        openAddInvModal(editBtn.dataset.id);
+        return;
+      }
+      const delBtn = e.target.closest('.inv-del-btn');
+      if (delBtn) {
+        const idx = appState.inventario.findIndex(i => i.id === delBtn.dataset.id);
+        if (idx >= 0) {
+          appState.inventario.splice(idx, 1);
+          saveState();
+          renderInventario();
+          showToast('Ítem eliminado del Inventario');
+        }
+        return;
+      }
+      const jumpRec = e.target.closest('.inv-jump-rec');
+      if (jumpRec) {
+        selectedRecipeId = jumpRec.dataset.rid;
+        recipeEditMode = false;
+        document.querySelector('.nav-tab[data-tab="recetas"]').click();
+        return;
+      }
+      const jumpShop = e.target.closest('.inv-jump-shop');
+      if (jumpShop) {
+        document.getElementById('shopping-filter').value = jumpShop.dataset.rid;
+        document.querySelector('.nav-tab[data-tab="compras"]').click();
+      }
+    });
+    document.getElementById('panel-inventario').addEventListener('change', e => {
+      if (e.target.classList.contains('inv-qty-input')) {
+        const item = appState.inventario.find(i => i.id === e.target.dataset.id);
+        if (item) {
+          const newVal = Math.max(0, parseFloat(e.target.value) || 0);
+          const diff = Math.round((newVal - item.qty) * 100) / 100;
+          item.qty = newVal;
+          if (diff !== 0) {
+            logInvMovement(diff >= 0 ? 'in' : 'out', `${item.name} · Edición directa`, `${diff >= 0 ? '+' : ''}${fmtInvQty(diff)} ${item.unit}`);
+          }
+          saveState();
+          renderInventario();
+        }
+      }
+    });
+
     function renderCurrentTab() {
       if (activeTab === 'dashboard') renderDashboard();
       else if (activeTab === 'proyeccion') renderProyeccion();
       else if (activeTab === 'menu') renderMenu();
       else if (activeTab === 'recetas') renderRecipes();
       else if (activeTab === 'compras') renderShopping();
+      else if (activeTab === 'inventario') renderInventario();
       else if (activeTab === 'produccion') renderProduccion();
       else if (activeTab === 'pagos') renderPagos();
       else if (activeTab === 'socios') renderSocios();
