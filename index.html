@@ -476,10 +476,13 @@
         </div>
       </div>
 
-      <div class="bg-tiza rounded-2xl p-4 sm:p-5 border border-cacao/10 shadow-sm space-y-3">
-        <div class="flex items-center justify-between gap-2">
-          <h3 class="font-display text-base text-cacao">🔥 ¿Qué puedo hacer ahora con mi inventario?</h3>
-          <span class="text-[11px] text-cacao/60">Cálculo para 1× tanda</span>
+      <div class="bg-tiza rounded-2xl p-4 sm:p-5 border-2 border-dorado/60 shadow-sm space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="font-display text-base text-cacao">🔥 Resumen General: ¿Qué puedo hacer con mi inventario?</h3>
+            <p id="inv-summary-headline" class="text-xs text-cacao/70 mt-0.5">Calculando capacidad total de producción...</p>
+          </div>
+          <span class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-dorado/30 text-cacao">Tandas máximas posibles</span>
         </div>
         <div id="inv-recipes-ready" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5"></div>
       </div>
@@ -661,57 +664,68 @@
       { id: 'domingo', name: 'Caja Vecino de Domingo', desc: '2 roles + 1 paq. chisp. + 1 paq. craq.', priceUsd: 9.00, costUsd: 4.63378401, defaultQty: 2, isUniv: false, isCombo: true }
     ];
 
+    const RECIPES_VERSION = '2026-12-14-copy-of-galletas';
+
     const DEFAULT_RECIPES = [
       {
         id: 'normales', name: 'Galletas Normales (Chispas)', yieldDesc: '33 paquetes (5 uds/paq)',
         ingredients: [
-          { name: 'Mantequilla', pkgPriceBs: 5624.12, pkgQty: 1000, usedQty: 500, unit: 'g', provider: "Plaza's", brand: 'Bufikrim' },
-          { name: 'Margarina (Alt.)', pkgPriceBs: 4686.77, pkgQty: 500, usedQty: 500, unit: 'g', provider: 'Farmatodo', brand: 'Mavesa' },
-          { name: 'Azúcar', pkgPriceBs: 2812.06, pkgQty: 1000, usedQty: 200, unit: 'g', provider: 'Farmatodo', brand: 'Montalbán' },
-          { name: 'Azúcar moreno', pkgPriceBs: 5624.12, pkgQty: 1000, usedQty: 200, unit: 'g', provider: 'Farmatodo', brand: 'Montalbán' },
-          { name: 'Harina', pkgPriceBs: 2812.06, pkgQty: 900, usedQty: 900, unit: 'g', provider: 'Farmatodo', brand: 'Mary Todo Uso' },
-          { name: 'Gotas chocolate', pkgPriceBs: 7498.83, pkgQty: 500, usedQty: 500, unit: 'g', provider: 'MercadoLibre', brand: 'St. Moritz' },
+          { name: 'Margarina Mavesa', pkgPriceBs: 2812.06, pkgQty: 1000, usedQty: 500, unit: 'g', provider: 'Farmatodo', brand: 'Mavesa 250g' },
+          { name: 'Azúcar', pkgPriceBs: 2812.06, pkgQty: 1000, usedQty: 200, unit: 'g', provider: 'Farmatodo', brand: 'Montalbán 1kg' },
+          { name: 'Azúcar moreno', pkgPriceBs: 5624.12, pkgQty: 1000, usedQty: 200, unit: 'g', provider: 'Farmatodo', brand: 'Montalbán 1kg' },
+          { name: 'Sal', pkgPriceBs: 2812.06, pkgQty: 1000, usedQty: 10, unit: 'g', provider: 'Farmatodo', brand: 'Sal Bahía 1kg' },
+          { name: 'Levadura', pkgPriceBs: 6561.48, pkgQty: 500, usedQty: 10, unit: 'g', provider: "Plaza's", brand: 'Aveiro 500g' },
+          { name: 'Maicena', pkgPriceBs: 4686.77, pkgQty: 400, usedQty: 20, unit: 'g', provider: 'Farmatodo', brand: 'Maizina Americana 400g' },
           { name: 'Huevos', pkgPriceBs: 6561.48, pkgQty: 30, usedQty: 3, unit: 'uds', provider: 'Emporium', brand: 'Cartón 30u' },
-          { name: 'Bolsas Celofán 8x12', pkgPriceBs: 5624.12, pkgQty: 100, usedQty: 33, unit: 'uds', provider: 'MercadoLibre', brand: 'Guatire' }
+          { name: 'Vainilla', pkgPriceBs: 5624.12, pkgQty: 150, usedQty: 12, unit: 'ml', provider: 'Farmatodo', brand: 'McCormick 150ml' },
+          { name: 'Harina', pkgPriceBs: 2812.06, pkgQty: 900, usedQty: 900, unit: 'g', provider: 'Farmatodo', brand: 'Mary Todo Uso 900g' },
+          { name: 'Gotas chocolate', pkgPriceBs: 7498.83, pkgQty: 500, usedQty: 500, unit: 'g', provider: 'MercadoLibre', brand: 'St. Moritz 500g' },
+          { name: 'Bolsas Celofán 8x12', pkgPriceBs: 5624.12, pkgQty: 100, usedQty: 33, unit: 'uds', provider: 'MercadoLibre', brand: 'Celofán 8x12 100u' }
         ]
       },
       {
         id: 'craqueladas', name: 'Galletas Craqueladas de Cacao', yieldDesc: '16 galletas (8 paq. de 2 uds)',
         ingredients: [
-          { name: 'Cacao', pkgPriceBs: 29057.97, pkgQty: 800, usedQty: 90, unit: 'g', provider: 'MercadoLibre', brand: 'KKO Real' },
-          { name: 'Azúcar', pkgPriceBs: 2812.06, pkgQty: 1000, usedQty: 300, unit: 'g', provider: 'Farmatodo', brand: 'Montalbán' },
-          { name: 'Azúcar Glass', pkgPriceBs: 6561.48, pkgQty: 900, usedQty: 150, unit: 'g', provider: "Plaza's", brand: 'Montalbán' },
-          { name: 'Aceite', pkgPriceBs: 5624.12, pkgQty: 926, usedQty: 90, unit: 'ml', provider: 'Farmatodo', brand: 'Vatel Soya' },
+          { name: 'Azúcar', pkgPriceBs: 2812.06, pkgQty: 1000, usedQty: 300, unit: 'g', provider: 'Farmatodo', brand: 'Montalbán 1kg' },
+          { name: 'Aceite', pkgPriceBs: 5624.12, pkgQty: 926, usedQty: 90, unit: 'ml', provider: 'Farmatodo', brand: 'Vatel Soya 926ml' },
           { name: 'Huevos', pkgPriceBs: 4686.77, pkgQty: 15, usedQty: 3, unit: 'uds', provider: 'Emporium', brand: 'Cartón 15u' },
-          { name: 'Harina', pkgPriceBs: 2812.06, pkgQty: 900, usedQty: 180, unit: 'g', provider: 'Farmatodo', brand: 'Mary Todo Uso' },
-          { name: 'Bolsas Celofán 8x15', pkgPriceBs: 4686.77, pkgQty: 100, usedQty: 16, unit: 'uds', provider: 'MercadoLibre', brand: 'Guarenas' }
+          { name: 'Maicena', pkgPriceBs: 4686.77, pkgQty: 400, usedQty: 10, unit: 'g', provider: 'Farmatodo', brand: 'Maizina Americana 400g' },
+          { name: 'Sal', pkgPriceBs: 2812.06, pkgQty: 1000, usedQty: 3, unit: 'g', provider: 'Farmatodo', brand: 'Sal Bahía 1kg' },
+          { name: 'Cacao', pkgPriceBs: 29057.97, pkgQty: 800, usedQty: 90, unit: 'g', provider: 'MercadoLibre', brand: 'KKO Real 800g' },
+          { name: 'Harina', pkgPriceBs: 2812.06, pkgQty: 900, usedQty: 180, unit: 'g', provider: 'Farmatodo', brand: 'Mary Todo Uso 900g' },
+          { name: 'Azúcar Glass', pkgPriceBs: 6561.48, pkgQty: 900, usedQty: 150, unit: 'g', provider: "Plaza's", brand: 'Montalbán 900g' },
+          { name: 'Vainilla', pkgPriceBs: 5624.12, pkgQty: 150, usedQty: 10, unit: 'ml', provider: 'Farmatodo', brand: 'McCormick 150ml' },
+          { name: 'Bolsas Celofán 8x15', pkgPriceBs: 4686.77, pkgQty: 100, usedQty: 16, unit: 'uds', provider: 'MercadoLibre', brand: 'Celofán 8x15 100u' }
         ]
       },
       {
         id: 'roles', name: 'Roles de Canela', yieldDesc: '12 roles con frosting',
         ingredients: [
-          { name: 'Queso Crema', pkgPriceBs: 8436.19, pkgQty: 250, usedQty: 200, unit: 'g', provider: 'Farmatodo', brand: 'Bufikrim' },
-          { name: 'Mantequilla', pkgPriceBs: 5624.12, pkgQty: 240, usedQty: 170, unit: 'g', provider: "Plaza's", brand: 'Bufikrim' },
-          { name: 'Canela', pkgPriceBs: 2812.06, pkgQty: 100, usedQty: 80, unit: 'g', provider: 'MercaFarma', brand: 'Doña Nelly' },
-          { name: 'Harina', pkgPriceBs: 2812.06, pkgQty: 900, usedQty: 550, unit: 'g', provider: 'Farmatodo', brand: 'Mary Todo Uso' },
-          { name: 'Leche', pkgPriceBs: 3749.42, pkgQty: 1000, usedQty: 250, unit: 'ml', provider: 'Farmatodo', brand: 'Purísima' },
-          { name: 'Huevos', pkgPriceBs: 6561.48, pkgQty: 30, usedQty: 2, unit: 'uds', provider: 'Emporium', brand: 'Cartón 30u' }
+          { name: 'Leche', pkgPriceBs: 3749.42, pkgQty: 1000, usedQty: 250, unit: 'ml', provider: 'Farmatodo', brand: 'Purísima 1L' },
+          { name: 'Azúcar', pkgPriceBs: 2812.06, pkgQty: 1000, usedQty: 50, unit: 'g', provider: 'Farmatodo', brand: 'Montalbán 1kg' },
+          { name: 'Levadura', pkgPriceBs: 6561.48, pkgQty: 500, usedQty: 8, unit: 'g', provider: "Plaza's", brand: 'Aveiro 500g' },
+          { name: 'Margarina Mavesa', pkgPriceBs: 2812.06, pkgQty: 250, usedQty: 170, unit: 'g', provider: 'Farmatodo', brand: 'Mavesa 250g' },
+          { name: 'Huevos', pkgPriceBs: 6561.48, pkgQty: 30, usedQty: 2, unit: 'uds', provider: 'Emporium', brand: 'Cartón 30u' },
+          { name: 'Harina', pkgPriceBs: 2812.06, pkgQty: 900, usedQty: 550, unit: 'g', provider: 'Farmatodo', brand: 'Mary Todo Uso 900g' },
+          { name: 'Canela', pkgPriceBs: 2812.06, pkgQty: 100, usedQty: 80, unit: 'g', provider: 'MercaFarma', brand: 'Doña Nelly 100g' },
+          { name: 'Queso Crema', pkgPriceBs: 8436.19, pkgQty: 250, usedQty: 200, unit: 'g', provider: 'Farmatodo', brand: 'Bufikrim 250g' },
+          { name: 'Azúcar Glass', pkgPriceBs: 6561.48, pkgQty: 900, usedQty: 150, unit: 'g', provider: "Plaza's", brand: 'Montalbán 900g' }
         ]
       },
       {
         id: 'rellenas', name: 'Ganache (Grandes Rellenas)', yieldDesc: '310 g ganache (15 g/galleta)',
         ingredients: [
-          { name: 'Gotas chocolate', pkgPriceBs: 7498.83, pkgQty: 500, usedQty: 250, unit: 'g', provider: 'MercadoLibre', brand: 'St. Moritz' },
-          { name: 'Mantequilla', pkgPriceBs: 5624.12, pkgQty: 240, usedQty: 60, unit: 'g', provider: "Plaza's", brand: 'Bufikrim' }
+          { name: 'Gotas chocolate', pkgPriceBs: 7498.83, pkgQty: 500, usedQty: 250, unit: 'g', provider: 'MercadoLibre', brand: 'St. Moritz 500g' },
+          { name: 'Margarina Mavesa', pkgPriceBs: 2812.06, pkgQty: 250, usedQty: 60, unit: 'g', provider: 'Farmatodo', brand: 'Mavesa 250g' }
         ]
-      }
-    ];
+      }    ];
 
     function loadState() {
       const base = {
         weekKey: getMondayKey(),
         bcv: 939.56,
         catalog: JSON.parse(JSON.stringify(DEFAULT_CATALOG)),
+        recipesVersion: RECIPES_VERSION,
         recipes: JSON.parse(JSON.stringify(DEFAULT_RECIPES)),
         pedidos: [],
         socios: [],
@@ -745,6 +759,10 @@
             if (Array.isArray(parsed.socios)) {
               parsed.socios.forEach(s => { s.paidThisWeekUsd = 0; s.pendingReset = false; });
             }
+          }
+          if (parsed.recipesVersion !== RECIPES_VERSION) {
+            parsed.recipes = JSON.parse(JSON.stringify(DEFAULT_RECIPES));
+            parsed.recipesVersion = RECIPES_VERSION;
           }
           return {
             ...base,
@@ -2336,6 +2354,32 @@
       logInvMovement('out', `${item.name} · ${sourceLabel}`, `-${fmtInvQty(subVal)} ${unit}`);
       return true;
     }
+
+    function getMaxBatchesForRecipe(recipe) {
+      const ings = recipe.ingredients || [];
+      if (!ings.length) return { maxBatches: 0, bottleneck: null, missing: [] };
+      let minBatches = Infinity;
+      let bottleneck = null;
+      const missing = [];
+      ings.forEach(ing => {
+        const avail = getInvStockFor(ing.name, ing.unit);
+        const used = Math.max(0.0001, Number(ing.usedQty) || 1);
+        const possible = Math.floor(avail / used);
+        if (possible < minBatches) {
+          minBatches = possible;
+          bottleneck = { name: ing.name, avail, needed1x: used, unit: ing.unit };
+        }
+        if (avail < used) {
+          missing.push({ name: ing.name, missing: Math.round((used - avail) * 100) / 100, unit: ing.unit });
+        }
+      });
+      return {
+        maxBatches: minBatches === Infinity ? 0 : minBatches,
+        bottleneck,
+        missing
+      };
+    }
+
     function getRecipeStockCheck(recipe, mult = 1) {
       const items = (recipe.ingredients || []).map(ing => {
         const needed = Math.round((ing.usedQty * mult) * 100) / 100;
@@ -2483,20 +2527,31 @@
       document.getElementById('inv-kpi-ok').textContent = okItems;
       document.getElementById('inv-kpi-low').textContent = lowItems;
 
-      document.getElementById('inv-recipes-ready').innerHTML = appState.recipes.map(r => {
-        const sc = getRecipeStockCheck(r, 1);
-        const missingCount = sc.items.filter(i => !i.ok).length;
+      const summaries = appState.recipes.map(r => ({ r, info: getMaxBatchesForRecipe(r) }));
+      const readyRecipesCount = summaries.filter(x => x.info.maxBatches > 0).length;
+      const totalBatches = summaries.reduce((s, x) => s + x.info.maxBatches, 0);
+      document.getElementById('inv-summary-headline').innerHTML = readyRecipesCount > 0
+        ? `Tienes stock para preparar <strong>${readyRecipesCount} de ${summaries.length} recetas</strong> (hasta <strong>${totalBatches} tandas</strong> en total combinadas).`
+        : 'Aún no completas una tanda entera; revisa qué ingrediente limita cada receta abajo.';
+
+      document.getElementById('inv-recipes-ready').innerHTML = summaries.map(({ r, info }) => {
+        const ok = info.maxBatches > 0;
+        const limitTxt = ok && info.bottleneck
+          ? `Tope por: ${info.bottleneck.name} (${fmtInvQty(info.bottleneck.avail)} ${info.bottleneck.unit})`
+          : (info.missing.length ? `Falta: ${info.missing.slice(0, 3).map(m => m.name).join(', ')}${info.missing.length > 3 ? '…' : ''}` : '');
         return `
-          <div class="p-3 rounded-xl border ${sc.canMake ? 'bg-cancha/10 border-cancha/30' : 'bg-crema border-cacao/10'} flex flex-col justify-between gap-2">
+          <div class="p-3 rounded-xl border ${ok ? 'bg-cancha/10 border-cancha/30' : 'bg-crema border-cacao/10'} flex flex-col justify-between gap-2">
             <div>
-              <div class="text-xs font-bold text-cacao">${r.name}</div>
-              <div class="text-[11px] font-semibold mt-0.5 ${sc.canMake ? 'text-cancha' : 'text-cereza'}">
-                ${sc.canMake ? '✅ Listo para hacer (1×)' : `⚠️ Faltan ${missingCount} ingrediente${missingCount === 1 ? '' : 's'}`}
+              <div class="flex items-center justify-between gap-1">
+                <span class="text-xs font-bold text-cacao">${r.name}</span>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${ok ? 'bg-cancha text-white' : 'bg-cereza/15 text-cereza'}">${ok ? `Hasta ${info.maxBatches}×` : '0×'}</span>
               </div>
+              <div class="text-[11px] text-cacao/70 mt-1">${r.yieldDesc}</div>
+              <div class="text-[11px] font-medium mt-1 ${ok ? 'text-cancha' : 'text-cereza'}">${limitTxt}</div>
             </div>
             <div class="flex gap-1.5">
               <button type="button" data-rid="${r.id}" class="inv-jump-rec flex-1 py-1 px-2 rounded-lg text-[11px] font-semibold bg-tiza border border-cacao/15 hover:bg-dorado/20">Ver receta</button>
-              ${!sc.canMake ? `<button type="button" data-rid="${r.id}" class="inv-jump-shop flex-1 py-1 px-2 rounded-lg text-[11px] font-semibold bg-cereza text-white">Comprar</button>` : ''}
+              ${!ok ? `<button type="button" data-rid="${r.id}" class="inv-jump-shop flex-1 py-1 px-2 rounded-lg text-[11px] font-semibold bg-cereza text-white">Comprar</button>` : ''}
             </div>
           </div>`;
       }).join('');
@@ -2541,6 +2596,7 @@
                 <input type="number" step="0.1" min="0" data-id="${it.id}" value="${it.qty}" class="inv-qty-input w-20 px-2 py-1 rounded-lg bg-tiza border border-cacao/15 text-center font-bold tabular-nums text-xs">
                 <span class="text-xs font-semibold text-cacao/70 w-8">${it.unit}</span>
                 <button type="button" data-id="${it.id}" data-delta="${step}" class="inv-step w-7 h-7 rounded-lg bg-tiza border border-cacao/15 font-bold hover:bg-cancha/10">+</button>
+                <button type="button" data-id="${it.id}" class="inv-usage-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-dorado/30 text-cacao hover:bg-dorado/50 transition" title="Ver en qué recetas se usa y para cuántas tandas alcanza">🍪 ¿Qué hago?</button>
                 <button type="button" data-id="${it.id}" class="inv-edit-btn px-2 py-1 rounded-lg text-xs font-semibold text-cacao/70 hover:bg-dorado/30" title="Editar">✏️</button>
                 <button type="button" data-id="${it.id}" class="inv-del-btn px-2 py-1 rounded-lg text-xs font-bold text-cereza hover:bg-cereza/10" title="Eliminar">✕</button>
               </div>
@@ -2600,6 +2656,45 @@
           logInvMovement(delta >= 0 ? 'in' : 'out', `${item.name} · Ajuste rápido`, `${delta >= 0 ? '+' : ''}${fmtInvQty(delta)} ${item.unit}`);
           saveState();
           renderInventario();
+        }
+        return;
+      }
+      const usageBtn = e.target.closest('.inv-usage-btn');
+      if (usageBtn) {
+        const item = appState.inventario.find(i => i.id === usageBtn.dataset.id);
+        if (item) {
+          const matches = [];
+          appState.recipes.forEach(r => {
+            (r.ingredients || []).forEach(ing => {
+              if (normalizeInvName(ing.name) === normalizeInvName(item.name)) {
+                const convAvail = convertInvQty(item.qty, item.unit, ing.unit);
+                const availInIngUnit = convAvail !== null ? convAvail : item.qty;
+                const batchesByThis = Math.floor(availInIngUnit / Math.max(0.0001, ing.usedQty));
+                const fullCheck = getRecipeStockCheck(r, 1);
+                const missingOthers = fullCheck.items.filter(x => !x.ok && normalizeInvName(x.name) !== normalizeInvName(item.name));
+                matches.push({ r, ing, availInIngUnit, batchesByThis, canMakeFull: fullCheck.canMake, missingOthers });
+              }
+            });
+          });
+          openModal(`🍪 Uso de ${item.name} (${fmtInvQty(item.qty)} ${item.unit})`, matches.length ? `
+            <p class="text-xs text-cacao/70">Recetas que usan <strong>${item.name}</strong> y para cuántas tandas alcanza tu stock actual:</p>
+            <div class="space-y-2 max-h-72 overflow-y-auto">
+              ${matches.map(m => `
+                <div class="p-3 rounded-xl bg-crema border border-cacao/10 text-xs space-y-1">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="font-bold text-cacao">${m.r.name}</span>
+                    <span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${m.batchesByThis > 0 ? 'bg-cancha/15 text-cancha' : 'bg-cereza/15 text-cereza'}">
+                      Alcanza para ${m.batchesByThis}× tanda${m.batchesByThis === 1 ? '' : 's'}
+                    </span>
+                  </div>
+                  <div class="text-cacao/70">Usa <strong>${fmtInvQty(m.ing.usedQty)} ${m.ing.unit}</strong> por tanda (${m.r.yieldDesc}).</div>
+                  <div class="text-[11px] font-semibold ${m.canMakeFull ? 'text-cancha' : 'text-cereza'}">
+                    ${m.canMakeFull ? '✅ Además tienes todos los demás ingredientes para 1× tanda.' : `⚠️ Para hacer la receta completa faltan: ${m.missingOthers.map(o => o.name).join(', ') || 'más de este ingrediente'}`}
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          ` : `<p class="text-xs text-cacao/70"><strong>${item.name}</strong> no está vinculado a ninguna receta actualmente. Puedes usarlo como insumo general o añadirlo a una receta.</p>`);
         }
         return;
       }
