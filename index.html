@@ -70,7 +70,7 @@
 
         <div class="flex items-center gap-2">
           <button type="button" id="btn-open-sheets" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-white/10 hover:bg-white/20 text-crema border border-white/15 transition">
-            ☁️ Conectar Sheets
+            ☁️ Sync / Respaldo
           </button>
           <button type="button" id="btn-open-order" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-cereza hover:bg-cereza/90 text-white shadow-sm transition">
             + Nuevo Pedido
@@ -346,6 +346,17 @@
           <tbody id="proj-monthly-tbody" class="divide-y divide-cacao/10 tabular-nums"></tbody>
         </table>
       </div>
+
+      <div class="bg-tiza rounded-2xl p-5 border border-cacao/10 shadow-sm space-y-3 overflow-x-auto">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="font-display text-lg text-cacao">📅 Historial de Semanas Cerradas</h2>
+            <p class="text-xs text-cacao/65">Se guarda automáticamente al usar "Abrir Nueva Semana" en Pagos o al cerrar manualmente</p>
+          </div>
+          <button type="button" id="btn-close-week-snapshot" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-cacao text-crema hover:bg-cacao/90 transition">📸 Guardar Foto de esta Semana</button>
+        </div>
+        <div id="proj-history-container"></div>
+      </div>
     </section>
 
     <!-- 3. MENU -->
@@ -355,7 +366,8 @@
           <h2 class="font-display text-xl text-cacao">Menú v3, Combos & WhatsApp</h2>
           <p class="text-xs text-cacao/65">Precios calculados en vivo según la tasa BCV con redondeo a 50 Bs</p>
         </div>
-        <div class="flex gap-2">
+        <div class="flex flex-wrap gap-2">
+          <button type="button" id="btn-sync-recipe-costs" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-dorado/40 hover:bg-dorado/60 text-cacao border border-dorado/70 transition">🔄 Sincronizar costos de Recetas</button>
           <button type="button" id="btn-new-product" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-naranja text-white">+ Nuevo Producto</button>
           <button type="button" id="btn-new-combo" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-cancha text-white">+ Nuevo Combo</button>
         </div>
@@ -381,18 +393,68 @@
           <p class="text-xs text-cacao/65">Modo lectura protegido; usa Editar para modificar precios o cantidades</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
+          <button type="button" id="btn-open-conversions" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-dorado/40 hover:bg-dorado/60 text-cacao border border-dorado/70 transition">⚖️ Conversiones</button>
+          <button type="button" id="btn-import-recipe" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-cacao text-crema hover:bg-cacao/90 transition">📥 Importar Receta</button>
           <button type="button" id="btn-add-recipe" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-cereza text-white">+ Nueva Receta</button>
-          <label for="recipe-batch" class="text-xs font-semibold">Escalar lote:</label>
+          <label for="recipe-batch" class="text-xs font-semibold">Escalar / Probar:</label>
           <select id="recipe-batch" class="bg-tiza border border-cacao/15 rounded-lg px-2.5 py-1.5 text-xs font-semibold">
-            <option value="1">1x Tanda</option>
-            <option value="2">2x Tandas</option>
-            <option value="3">3x Tandas</option>
-            <option value="4">4x Tandas</option>
+            <option value="0.25">1/4 Tanda (Prueba)</option>
+            <option value="0.3333333333">1/3 Tanda (Prueba)</option>
+            <option value="0.5">1/2 Tanda (Media)</option>
+            <option value="1" selected>1× Tanda (Bowl completo)</option>
+            <option value="2">2× Tandas</option>
+            <option value="3">3× Tandas</option>
+            <option value="4">4× Tandas</option>
+            <option value="custom">Personalizado (uds)</option>
           </select>
         </div>
       </div>
       <div id="recipe-selector-btns" class="flex flex-wrap gap-2"></div>
+      <div id="recipe-test-bar" class="bg-tiza rounded-2xl p-3.5 sm:p-4 border border-dorado/60 shadow-sm flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-1.5">
+          <span class="text-xs font-bold text-cacao mr-1">🧪 Modo Prueba:</span>
+          <button type="button" data-mult="0.25" class="rec-scale-pill px-2.5 py-1 rounded-lg text-xs font-semibold bg-crema border border-cacao/15 text-cacao hover:bg-dorado/30 transition">1/4</button>
+          <button type="button" data-mult="0.3333333333" class="rec-scale-pill px-2.5 py-1 rounded-lg text-xs font-semibold bg-crema border border-cacao/15 text-cacao hover:bg-dorado/30 transition">1/3</button>
+          <button type="button" data-mult="0.5" class="rec-scale-pill px-2.5 py-1 rounded-lg text-xs font-semibold bg-crema border border-cacao/15 text-cacao hover:bg-dorado/30 transition">1/2</button>
+          <button type="button" data-mult="1" class="rec-scale-pill px-2.5 py-1 rounded-lg text-xs font-bold bg-cacao text-crema border border-cacao transition">1×</button>
+          <button type="button" data-mult="2" class="rec-scale-pill px-2.5 py-1 rounded-lg text-xs font-semibold bg-crema border border-cacao/15 text-cacao hover:bg-dorado/30 transition">2×</button>
+          <button type="button" data-mult="3" class="rec-scale-pill px-2.5 py-1 rounded-lg text-xs font-semibold bg-crema border border-cacao/15 text-cacao hover:bg-dorado/30 transition">3×</button>
+          <button type="button" data-mult="4" class="rec-scale-pill px-2.5 py-1 rounded-lg text-xs font-semibold bg-crema border border-cacao/15 text-cacao hover:bg-dorado/30 transition">4×</button>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 text-xs">
+          <label for="recipe-target-units" class="font-semibold text-cacao/80">O probar para:</label>
+          <input id="recipe-target-units" type="number" min="1" step="1" placeholder="ej. 35" class="w-20 bg-crema border border-cacao/20 rounded-lg px-2 py-1 font-bold text-cacao tabular-nums focus:outline-none focus:border-cereza">
+          <span id="recipe-target-unit-lbl" class="text-cacao/70 font-medium">galletas</span>
+          <button type="button" id="btn-clear-target-units" class="hidden px-2 py-1 rounded-lg bg-crema border border-cacao/15 text-cacao/70 hover:text-cereza font-semibold">Reset</button>
+        </div>
+      </div>
+      <div id="weekly-plan-bar" class="bg-tiza rounded-2xl p-3.5 sm:p-4 border border-cancha/30 shadow-sm space-y-2.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <span class="text-xs font-bold text-cancha">📅 Esta semana voy a hacer:</span>
+            <span class="text-[11px] text-cacao/65 ml-1">se actualiza al instante en Compras</span>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" id="btn-add-active-to-plan" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-cancha hover:bg-cancha/90 text-white transition">+ Añadir receta actual</button>
+            <button type="button" id="btn-open-plan-picker" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-crema border border-cacao/15 text-cacao hover:bg-dorado/30 transition">Elegir varias...</button>
+            <button type="button" id="btn-go-plan-shopping" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-cereza/10 text-cereza hover:bg-cereza/20 transition">Ver en Compras →</button>
+          </div>
+        </div>
+        <div id="weekly-plan-chips" class="flex flex-wrap gap-1.5 text-xs"></div>
+      </div>
+
       <div id="recipes-container" class="space-y-4"></div>
+
+      <div class="bg-tiza rounded-2xl p-5 border border-cacao/10 shadow-sm space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="font-display text-lg text-cacao">🧪 Bitácora de Pruebas</h3>
+            <p class="text-xs text-cacao/65">Registra qué cambiaste, temperatura, tiempo de horno y veredicto de cada prueba</p>
+          </div>
+          <button type="button" id="btn-add-prueba-log" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-dorado/40 hover:bg-dorado/60 text-cacao border border-dorado/70 transition">+ Registrar Prueba</button>
+        </div>
+        <div id="pruebas-log-list" class="space-y-2"></div>
+      </div>
     </section>
 
     <!-- 5. COMPRAS SEMANALES -->
@@ -435,6 +497,8 @@
           <div id="shop-all-total-usd" class="text-sm font-bold text-cacao/70 tabular-nums">$0,00</div>
         </div>
       </div>
+
+      <div id="shop-plan-banner" class="hidden rounded-2xl p-3.5 bg-cancha/10 border border-cancha/30 text-xs text-cacao space-y-1.5"></div>
 
       <div class="bg-tiza rounded-2xl p-5 border border-cacao/10 shadow-sm space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2">
@@ -516,6 +580,23 @@
 
     <!-- 6. PRODUCCION -->
     <section id="panel-produccion" class="tab-panel hidden space-y-5">
+      <div class="bg-tiza rounded-2xl p-5 border-2 border-naranja/30 shadow-sm space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="font-display text-lg text-cacao">📋 Planificador de Horneado desde Pedidos</h2>
+            <p class="text-xs text-cacao/65">Suma automáticamente tus pedidos (incluyendo combos) en bandejas e insumos necesarios</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="prod-plan-filter" class="bg-crema border border-cacao/15 rounded-lg px-2.5 py-1.5 text-xs font-semibold">
+              <option value="pending">Solo Por Cobrar</option>
+              <option value="all">Todos los pedidos</option>
+            </select>
+            <button type="button" id="btn-load-demo-orders" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-dorado/30 hover:bg-dorado/50 text-cacao border border-dorado/60 transition">🧪 Cargar pedidos demo</button>
+          </div>
+        </div>
+        <div id="prod-plan-body" class="space-y-2"></div>
+      </div>
+
       <div class="bg-tiza rounded-2xl p-5 border border-cacao/10 shadow-sm space-y-4">
         <h2 class="font-display text-xl text-cacao">Calculadora de Bandejas y Sobrantes</h2>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -737,6 +818,10 @@
         inventario: [],
         invMovements: [],
         recetasRealizadas: [],
+        pruebasLog: [],
+        planSemanalRecetas: [],
+        historialSemanas: [],
+        pagoMovilInfo: { banco: '', telefono: '', cedula: '' },
         customPhotos: {},
         splits: [40, 35, 25],
         deductPartners: true,
@@ -772,6 +857,10 @@
             inventario: Array.isArray(parsed.inventario) ? parsed.inventario : [],
             invMovements: Array.isArray(parsed.invMovements) ? parsed.invMovements : [],
             recetasRealizadas: Array.isArray(parsed.recetasRealizadas) ? parsed.recetasRealizadas : [],
+            pruebasLog: Array.isArray(parsed.pruebasLog) ? parsed.pruebasLog : [],
+            planSemanalRecetas: Array.isArray(parsed.planSemanalRecetas) ? parsed.planSemanalRecetas : [],
+            historialSemanas: Array.isArray(parsed.historialSemanas) ? parsed.historialSemanas : [],
+            pagoMovilInfo: { ...base.pagoMovilInfo, ...(parsed.pagoMovilInfo || {}) },
             proj: { ...base.proj, ...(parsed.proj || {}) }
           };
         }
@@ -906,7 +995,13 @@
         if (o.paid) {
           paidUsd += amt;
           paidCostUsd += cost;
-          byProduct[o.productName] = (byProduct[o.productName] || 0) + amt;
+          if (Array.isArray(o.items) && o.items.length) {
+            o.items.forEach(it => {
+              byProduct[it.productName] = (byProduct[it.productName] || 0) + (it.qty * it.priceUsd);
+            });
+          } else {
+            byProduct[o.productName] = (byProduct[o.productName] || 0) + amt;
+          }
           const dKey = dashChartMode === 'day' ? o.date : o.date.slice(0, 7);
           if (!byDay[dKey]) byDay[dKey] = { rev: 0, net: 0 };
           byDay[dKey].rev += amt;
@@ -1204,7 +1299,88 @@
           options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true, ticks: { callback: v => '$' + v } } } }
         });
       }
+      renderHistorialSemanas(months[0].wNetUSD);
     }
+
+    function snapshotCurrentWeek(labelPrefix = 'Semana') {
+      const curWeek = getMondayKey();
+      const orders = appState.pedidos.filter(p => (p.weekKey || curWeek) === curWeek);
+      const soldUsd = orders.reduce((s, o) => s + o.qty * o.priceUsd, 0);
+      const paidUsd = orders.filter(o => o.paid).reduce((s, o) => s + o.qty * o.priceUsd, 0);
+      const paidCostUsd = orders.filter(o => o.paid).reduce((s, o) => s + o.qty * (o.costUsd || 0), 0);
+      const partnersPaidUsd = appState.socios.reduce((s, so) => s + (so.paidThisWeekUsd || 0), 0);
+      const netUsd = Math.max(0, paidUsd - paidCostUsd - partnersPaidUsd);
+      const pctPaid = soldUsd > 0 ? Math.round((paidUsd / soldUsd) * 100) : 0;
+      appState.historialSemanas.unshift({
+        id: 'wk_' + Date.now(),
+        weekKey: curWeek,
+        label: `${labelPrefix} (${curWeek})`,
+        closedAt: new Date().toLocaleDateString('es-VE'),
+        ordersCount: orders.length,
+        soldUsd,
+        paidUsd,
+        partnersPaidUsd,
+        netUsd,
+        pctPaid
+      });
+    }
+
+    function renderHistorialSemanas(metaWeeklyNetUsd = 0) {
+      const el = document.getElementById('proj-history-container');
+      if (!el) return;
+      const list = appState.historialSemanas || [];
+      if (!list.length) {
+        el.innerHTML = '<p class="text-xs text-cacao/60">Aún no hay semanas cerradas. Usa <strong>📸 Guardar Foto de esta Semana</strong> o <strong>Abrir Nueva Semana</strong> en Pagos para guardar el resumen automático.</p>';
+        return;
+      }
+      el.innerHTML = `
+        <table class="w-full text-left border-collapse text-sm">
+          <thead>
+            <tr class="border-b-2 border-cacao/15 text-xs uppercase text-cacao/65">
+              <th class="py-2 pr-3">Semana</th>
+              <th class="py-2 px-3">Pedidos</th>
+              <th class="py-2 px-3">Vendido</th>
+              <th class="py-2 px-3">Cobrado</th>
+              <th class="py-2 px-3">Socios</th>
+              <th class="py-2 px-3">Ganancia Neta</th>
+              <th class="py-2 pl-3 text-right">vs Meta</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-cacao/10 tabular-nums">
+            ${list.map((w, idx) => {
+              const diff = w.netUsd - metaWeeklyNetUsd;
+              const diffCls = diff >= 0 ? 'text-cancha' : 'text-cereza';
+              return `<tr>
+                <td class="py-2 pr-3 font-semibold">${escapeGoalHtml(w.label)}<span class="block text-[11px] text-cacao/55 font-normal">Cerrada: ${w.closedAt}</span></td>
+                <td class="py-2 px-3">${w.ordersCount}</td>
+                <td class="py-2 px-3">${fmtUSD(w.soldUsd)}</td>
+                <td class="py-2 px-3">${w.pctPaid}%</td>
+                <td class="py-2 px-3">-${fmtUSD(w.partnersPaidUsd || 0)}</td>
+                <td class="py-2 px-3 font-bold text-cancha">${fmtUSD(w.netUsd)} <span class="text-xs font-normal text-cacao/60">(${fmtBs(w.netUsd * appState.bcv)})</span></td>
+                <td class="py-2 pl-3 text-right font-semibold ${diffCls}">
+                  ${diff >= 0 ? '+' : ''}${fmtUSD(diff)}
+                  <button type="button" data-i="${idx}" class="del-hist-week ml-2 text-xs text-cacao/45 hover:text-cereza" title="Borrar registro">✕</button>
+                </td>
+              </tr>`;
+            }).join('')}
+          </tbody>
+        </table>`;
+    }
+
+    document.getElementById('btn-close-week-snapshot').addEventListener('click', () => {
+      snapshotCurrentWeek('Corte');
+      saveState();
+      renderProyeccion();
+      showToast('Foto semanal guardada en el Historial');
+    });
+    document.getElementById('proj-history-container').addEventListener('click', e => {
+      const btn = e.target.closest('.del-hist-week');
+      if (btn) {
+        appState.historialSemanas.splice(parseInt(btn.dataset.i, 10), 1);
+        saveState();
+        renderProyeccion();
+      }
+    });
 
     document.getElementById('proj-slider-bcv').addEventListener('input', e => {
       appState.proj.bcvPct = parseInt(e.target.value, 10);
@@ -1343,6 +1519,53 @@
       reader.readAsDataURL(file);
     });
 
+    function syncCostsFromRecipes() {
+      const bcv = Math.max(1, appState.bcv);
+      const recCostBs = rid => {
+        const r = appState.recipes.find(x => x.id === rid);
+        if (!r) return null;
+        return r.ingredients.reduce((s, ing) => s + ((ing.pkgPriceBs / Math.max(1, ing.pkgQty)) * ing.usedQty), 0);
+      };
+      const chispasBs = recCostBs('normales');
+      const craqBs = recCostBs('craqueladas');
+      const rolBs = recCostBs('roles');
+      const ganBs = recCostBs('rellenas');
+
+      const mapUsd = {};
+      if (chispasBs !== null) mapUsd.chispas = (chispasBs / bcv) / 33;
+      if (craqBs !== null) mapUsd.craq = (craqBs / bcv) / 8;
+      if (rolBs !== null) mapUsd.rol = (rolBs / bcv) / 12;
+      if (ganBs !== null) {
+        const ganache15Usd = ((ganBs / 310) * 15) / bcv;
+        const doughBaseUsd = mapUsd.chispas !== undefined ? mapUsd.chispas : 0.64787879;
+        mapUsd.rellena = doughBaseUsd + ganache15Usd;
+      }
+      if (mapUsd.chispas !== undefined && mapUsd.craq !== undefined) {
+        mapUsd.recreo = mapUsd.chispas + (mapUsd.craq * 0.5);
+      }
+      if (mapUsd.rellena !== undefined) {
+        mapUsd.post = mapUsd.rellena * 2;
+      }
+      if (mapUsd.rol !== undefined && mapUsd.chispas !== undefined && mapUsd.craq !== undefined) {
+        mapUsd.domingo = (mapUsd.rol * 2) + mapUsd.chispas + mapUsd.craq;
+      }
+
+      let updated = 0;
+      appState.catalog.forEach(item => {
+        if (mapUsd[item.id] !== undefined && Number.isFinite(mapUsd[item.id])) {
+          item.costUsd = +mapUsd[item.id].toFixed(4);
+          updated++;
+        }
+      });
+      saveState();
+      renderMenu();
+      renderProyeccion();
+      renderDashboard();
+      showToast(`🔄 Costos actualizados desde Recetas (${updated} productos)`);
+    }
+
+    document.getElementById('btn-sync-recipe-costs').addEventListener('click', syncCostsFromRecipes);
+
     document.getElementById('btn-copy-wa').addEventListener('click', () => {
       const ta = document.getElementById('wa-menu-text');
       ta.select();
@@ -1350,9 +1573,62 @@
       showToast('Menú copiado para WhatsApp');
     });
 
-    // --- RECETAS ---
+    // --- RECETAS (CON MODO PRUEBA FRACCIONAL) ---
+    let customRecipeTargetUnits = null;
+
+    function getRecipeBaseYield(recipe) {
+      const defaults = {
+        normales: { qty: 165, unitLabel: 'galletas', packSize: 5 },
+        craqueladas: { qty: 16, unitLabel: 'galletas', packSize: 2 },
+        roles: { qty: 12, unitLabel: 'roles', packSize: 1 },
+        rellenas: { qty: 310, unitLabel: 'g ganache', packSize: 15 }
+      };
+      if (recipe && defaults[recipe.id]) return defaults[recipe.id];
+      const txt = (recipe && recipe.yieldDesc) || '';
+      const m = txt.match(/(\d+)/);
+      return { qty: m ? Math.max(1, parseInt(m[1], 10)) : 12, unitLabel: 'uds', packSize: 1 };
+    }
+
+    function formatRecipeMultLabel(m) {
+      if (Math.abs(m - 0.25) < 0.005) return '1/4×';
+      if (Math.abs(m - 1 / 3) < 0.005) return '1/3×';
+      if (Math.abs(m - 0.5) < 0.005) return '1/2×';
+      if (Number.isInteger(Math.round(m * 1000) / 1000)) return `${Math.round(m)}×`;
+      return `${(Math.round(m * 100) / 100).toLocaleString('es-VE', { maximumFractionDigits: 2 })}×`;
+    }
+
+    function getCurrentRecipeMult(recipe) {
+      const sel = document.getElementById('recipe-batch').value;
+      if (sel === 'custom' && customRecipeTargetUnits > 0) {
+        const base = getRecipeBaseYield(recipe);
+        return customRecipeTargetUnits / base.qty;
+      }
+      const parsed = parseFloat(sel);
+      return parsed > 0 ? parsed : 1;
+    }
+
     function renderRecipes() {
-      const mult = parseInt(document.getElementById('recipe-batch').value, 10) || 1;
+      const activeRec = appState.recipes.find(r => r.id === selectedRecipeId) || appState.recipes[0];
+      const mult = getCurrentRecipeMult(activeRec);
+      const multLbl = formatRecipeMultLabel(mult);
+      const isTestMode = mult < 0.999;
+      const baseInfo = getRecipeBaseYield(activeRec);
+      const targetLblEl = document.getElementById('recipe-target-unit-lbl');
+      const clearBtnEl = document.getElementById('btn-clear-target-units');
+      if (targetLblEl) targetLblEl.textContent = baseInfo.unitLabel;
+      if (clearBtnEl) clearBtnEl.classList.toggle('hidden', !customRecipeTargetUnits);
+
+      const selVal = document.getElementById('recipe-batch').value;
+      document.querySelectorAll('.rec-scale-pill').forEach(btn => {
+        const bm = parseFloat(btn.dataset.mult);
+        const on = selVal !== 'custom' && Math.abs(bm - mult) < 0.005;
+        btn.className = on
+          ? 'rec-scale-pill px-2.5 py-1 rounded-lg text-xs font-bold bg-cacao text-crema border border-cacao transition'
+          : (bm < 1
+            ? 'rec-scale-pill px-2.5 py-1 rounded-lg text-xs font-semibold bg-dorado/20 border border-dorado/60 text-cacao hover:bg-dorado/40 transition'
+            : 'rec-scale-pill px-2.5 py-1 rounded-lg text-xs font-semibold bg-crema border border-cacao/15 text-cacao hover:bg-dorado/30 transition');
+      });
+
       document.getElementById('recipe-selector-btns').innerHTML = appState.recipes.map(r => {
         const on = r.id === selectedRecipeId;
         return `<button type="button" data-rid="${r.id}" class="recipe-sel-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition border ${on ? 'bg-cereza text-white border-cereza shadow-sm' : 'bg-tiza text-cacao border-cacao/15 hover:bg-dorado/20'}">${r.name}</button>`;
@@ -1364,18 +1640,38 @@
         const totalBs = r.ingredients.reduce((s, ing) => s + ((ing.pkgPriceBs / Math.max(1, ing.pkgQty)) * ing.usedQty * mult), 0);
         const stockCheck = getRecipeStockCheck(r, mult);
         const doneCount = (appState.recetasRealizadas || []).filter(x => x.recipeId === r.id).length;
+        const rBase = getRecipeBaseYield(r);
+        const estYieldUnits = Math.round(rBase.qty * mult * 10) / 10;
+        const estPacks = rBase.packSize > 1 ? Math.floor(estYieldUnits / rBase.packSize) : estYieldUnits;
+        const eggTips = r.ingredients.filter(ing =>
+          ing.name.toLowerCase().includes('huevo') && Math.abs((ing.usedQty * mult) - Math.round(ing.usedQty * mult)) > 0.05
+        );
+        const scaledYieldText = isTestMode
+          ? `≈ <strong>${fmtInvQty(estYieldUnits)} ${rBase.unitLabel}</strong>${rBase.packSize > 1 && rBase.unitLabel === 'galletas' ? ` (≈ ${estPacks} paq. de ${rBase.packSize})` : ''} · <span class="text-cacao/55">1× completo: ${r.yieldDesc}</span>`
+          : `${r.yieldDesc}`;
+
         return `
-          <div class="bg-tiza rounded-2xl p-5 border ${recipeEditMode ? 'border-naranja ring-2 ring-naranja/25' : 'border-cacao/10'} shadow-sm overflow-x-auto space-y-3">
+          <div class="bg-tiza rounded-2xl p-5 border ${recipeEditMode ? 'border-naranja ring-2 ring-naranja/25' : (isTestMode ? 'border-dorado ring-2 ring-dorado/30' : 'border-cacao/10')} shadow-sm overflow-x-auto space-y-3">
+            ${isTestMode ? `
+              <div class="rounded-xl p-3 bg-dorado/20 border border-dorado/60 text-xs text-cacao flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <span class="font-bold">🧪 Modo Prueba (${multLbl} de tanda):</span>
+                  Salen aprox. <strong>${fmtInvQty(estYieldUnits)} ${rBase.unitLabel}</strong>${rBase.packSize > 1 && rBase.unitLabel === 'galletas' ? ` (${estPacks} paq. de ${rBase.packSize})` : ''} y te cuesta <strong>${fmtBs(totalBs)} (${fmtUSD(totalBs / appState.bcv)})</strong> sin gastar el bowl completo.
+                </div>
+                ${eggTips.length ? `<span class="text-[11px] font-semibold bg-tiza/90 px-2 py-0.5 rounded-lg border border-dorado/50">🥚 Tip: bate 1 huevo y pesa ~${fmtInvQty((eggTips[0].usedQty * mult) * 50)} g</span>` : ''}
+              </div>
+            ` : ''}
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <div class="flex flex-wrap items-center gap-2">
                   <h3 class="font-display text-lg text-cacao">${r.name}</h3>
+                  ${isTestMode ? `<span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-dorado/40 text-cacao">PRUEBA ${multLbl}</span>` : ''}
                   ${doneCount > 0 ? `<span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-cancha/15 text-cancha">Realizada ${doneCount}×</span>` : ''}
                 </div>
-                <p class="text-xs text-cacao/65">Rendimiento (${mult}x): ${r.yieldDesc} · Costo tanda: <strong>${fmtBs(totalBs)}</strong> (${fmtUSD(totalBs / appState.bcv)})</p>
+                <p class="text-xs text-cacao/65">Rendimiento (${multLbl}): ${scaledYieldText} · Costo: <strong>${fmtBs(totalBs)}</strong> (${fmtUSD(totalBs / appState.bcv)})</p>
               </div>
               <div class="flex flex-wrap items-center gap-2">
-                ${!recipeEditMode ? `<button type="button" data-rid="${r.id}" class="btn-realizar-receta px-3 py-1.5 rounded-lg text-xs font-bold transition ${stockCheck.canMake ? 'bg-cancha hover:bg-cancha/90 text-white shadow-sm' : 'bg-dorado/40 text-cacao border border-cacao/20 hover:bg-dorado/60'}">✅ Realizada (${mult}x)</button>` : ''}
+                ${!recipeEditMode ? `<button type="button" data-rid="${r.id}" class="btn-realizar-receta px-3 py-1.5 rounded-lg text-xs font-bold transition ${stockCheck.canMake ? 'bg-cancha hover:bg-cancha/90 text-white shadow-sm' : 'bg-dorado/40 text-cacao border border-cacao/20 hover:bg-dorado/60'}">✅ Realizada (${multLbl})</button>` : ''}
                 ${recipeEditMode ? `<button type="button" data-rid="${r.id}" class="btn-add-ing px-3 py-1.5 rounded-lg text-xs font-semibold bg-naranja text-white">+ Añadir Ingrediente</button>` : ''}
                 <button type="button" id="btn-toggle-recipe-edit" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition ${recipeEditMode ? 'bg-cancha text-white' : 'bg-crema border border-cacao/15 text-cacao hover:bg-dorado/30'}">
                   ${recipeEditMode ? '✅ Guardar y Bloquear' : '✏️ Editar Receta'}
@@ -1388,7 +1684,7 @@
                   <th class="py-1.5 pr-3">Ingrediente</th>
                   <th class="py-1.5 px-2">Precio Paq. (Bs)</th>
                   <th class="py-1.5 px-2">Cant. Paq.</th>
-                  <th class="py-1.5 px-2">Usado (${recipeEditMode ? '1x' : mult + 'x'})</th>
+                  <th class="py-1.5 px-2">Usado (${recipeEditMode ? '1×' : multLbl})</th>
                   ${!recipeEditMode ? '<th class="py-1.5 px-2">Stock Inv.</th>' : ''}
                   <th class="py-1.5 px-2">Costo Real</th>
                   <th class="py-1.5 pl-2">Proveedor</th>
@@ -1397,17 +1693,18 @@
               </thead>
               <tbody class="divide-y divide-cacao/10 tabular-nums">
                 ${r.ingredients.map((ing, idx) => {
+                  const scaledUsed = Math.round((ing.usedQty * mult) * 100) / 100;
                   const cost = (ing.pkgPriceBs / Math.max(1, ing.pkgQty)) * ing.usedQty * mult;
                   const sc = stockCheck.items[idx];
                   if (!recipeEditMode) {
                     const stockBadge = sc && sc.ok
                       ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-cancha/15 text-cancha">${fmtInvQty(sc.available)} ${ing.unit} ✓</span>`
-                      : `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-cereza/15 text-cereza">${fmtInvQty(sc ? sc.available : 0)} ${ing.unit} (faltan ${fmtInvQty(sc ? sc.missing : ing.usedQty * mult)})</span>`;
+                      : `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-cereza/15 text-cereza">${fmtInvQty(sc ? sc.available : 0)} ${ing.unit} (faltan ${fmtInvQty(sc ? sc.missing : scaledUsed)})</span>`;
                     return `<tr>
                       <td class="py-1.5 pr-3 font-medium">${ing.name} <span class="text-xs text-cacao/55">(${ing.brand})</span></td>
                       <td class="py-1.5 px-2">${fmtBs(ing.pkgPriceBs)}</td>
                       <td class="py-1.5 px-2">${ing.pkgQty} ${ing.unit}</td>
-                      <td class="py-1.5 px-2 font-semibold">${ing.usedQty * mult} ${ing.unit}</td>
+                      <td class="py-1.5 px-2 font-semibold ${isTestMode ? 'text-cereza' : ''}">${fmtInvQty(scaledUsed)} ${ing.unit}</td>
                       <td class="py-1.5 px-2">${stockBadge}</td>
                       <td class="py-1.5 px-2 text-cancha font-semibold">${fmtBs(cost)}</td>
                       <td class="py-1.5 pl-2 text-cacao/70">${ing.provider}</td>
@@ -1437,7 +1734,440 @@
             </table>
           </div>`;
       }).join('');
+      renderPruebasLog();
+      renderWeeklyPlanBar();
     }
+
+    function renderWeeklyPlanBar() {
+      const el = document.getElementById('weekly-plan-chips');
+      if (!el) return;
+      const plan = appState.planSemanalRecetas || [];
+      if (!plan.length) {
+        el.innerHTML = '<span class="text-cacao/55">Aún no has elegido recetas para esta semana. Elige una tanda arriba (ej. 1/4, 1/2 o 1×) y pulsa <strong>+ Añadir receta actual</strong>.</span>';
+        return;
+      }
+      el.innerHTML = plan.map((item, idx) => `
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-crema border border-cancha/30 text-cacao font-semibold">
+          <span>${escapeGoalHtml(item.recipeName)}</span>
+          <span class="px-1.5 py-0.5 rounded bg-cancha text-white text-[10px] font-bold">${escapeGoalHtml(item.multLabel)}</span>
+          <button type="button" data-i="${idx}" class="del-plan-chip text-cereza hover:text-cacao font-bold leading-none ml-0.5" title="Quitar del plan">×</button>
+        </span>`).join('') +
+        `<button type="button" id="btn-clear-weekly-plan" class="px-2 py-1 rounded-full text-[11px] font-semibold text-cacao/60 hover:text-cereza">Limpiar todo</button>`;
+    }
+
+    document.getElementById('btn-add-active-to-plan').addEventListener('click', () => {
+      const rec = appState.recipes.find(r => r.id === selectedRecipeId) || appState.recipes[0];
+      if (!rec) return;
+      const mult = getCurrentRecipeMult(rec);
+      const multLabel = formatRecipeMultLabel(mult);
+      if (!Array.isArray(appState.planSemanalRecetas)) appState.planSemanalRecetas = [];
+      appState.planSemanalRecetas.push({
+        id: 'plan_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
+        recipeId: rec.id,
+        recipeName: rec.name,
+        mult,
+        multLabel
+      });
+      saveState();
+      renderWeeklyPlanBar();
+      showToast(`📅 Añadida: ${rec.name} (${multLabel}) a Compras`);
+    });
+
+    document.getElementById('btn-open-plan-picker').addEventListener('click', () => {
+      const rows = appState.recipes.map((r, i) => `
+        <div class="flex items-center justify-between gap-2 p-2 rounded-xl bg-crema border border-cacao/10 text-xs">
+          <label class="flex items-center gap-2 font-semibold text-cacao cursor-pointer min-w-0">
+            <input type="checkbox" class="plan-pick-check w-4 h-4 rounded" data-rid="${r.id}" checked>
+            <span class="truncate">${escapeGoalHtml(r.name)}</span>
+          </label>
+          <select class="plan-pick-mult bg-tiza border border-cacao/15 rounded-lg px-2 py-1 font-semibold shrink-0" data-rid="${r.id}">
+            <option value="0.25">1/4×</option>
+            <option value="0.3333333333">1/3×</option>
+            <option value="0.5">1/2×</option>
+            <option value="1" selected>1×</option>
+            <option value="2">2×</option>
+            <option value="3">3×</option>
+            <option value="4">4×</option>
+          </select>
+        </div>`).join('');
+      openModal('📅 ¿Qué vas a hacer esta semana?', `
+        <p class="text-xs text-cacao/70">Marca las recetas y la fracción de cada una. La lista de <strong>Compras</strong> sumará automáticamente lo que te falta.</p>
+        <div class="space-y-2 max-h-64 overflow-y-auto">${rows}</div>
+        <button type="button" id="btn-save-plan-picker" class="w-full py-2.5 rounded-lg bg-cancha text-white font-bold text-xs">Guardar Plan y ver en Compras</button>
+      `);
+      document.getElementById('btn-save-plan-picker').addEventListener('click', () => {
+        const picked = [];
+        document.querySelectorAll('.plan-pick-check:checked').forEach(chk => {
+          const rid = chk.dataset.rid;
+          const rec = appState.recipes.find(r => r.id === rid);
+          const sel = document.querySelector(`.plan-pick-mult[data-rid="${rid}"]`);
+          const mult = parseFloat(sel ? sel.value : '1') || 1;
+          if (rec) {
+            picked.push({
+              id: 'plan_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+              recipeId: rec.id,
+              recipeName: rec.name,
+              mult,
+              multLabel: formatRecipeMultLabel(mult)
+            });
+          }
+        });
+        appState.planSemanalRecetas = picked;
+        saveState();
+        closeModal();
+        renderWeeklyPlanBar();
+        if (picked.length) {
+          document.getElementById('shopping-filter').dataset.forcePlan = '1';
+          document.querySelector('.nav-tab[data-tab="compras"]').click();
+          showToast(`📅 Plan de ${picked.length} receta(s) enviado a Compras`);
+        } else {
+          showToast('Plan semanal vaciado');
+        }
+      });
+    });
+
+    document.getElementById('btn-go-plan-shopping').addEventListener('click', () => {
+      document.getElementById('shopping-filter').dataset.forcePlan = '1';
+      document.querySelector('.nav-tab[data-tab="compras"]').click();
+    });
+
+    document.getElementById('weekly-plan-chips').addEventListener('click', e => {
+      const del = e.target.closest('.del-plan-chip');
+      if (del) {
+        appState.planSemanalRecetas.splice(parseInt(del.dataset.i, 10), 1);
+        saveState();
+        renderWeeklyPlanBar();
+      } else if (e.target.id === 'btn-clear-weekly-plan') {
+        appState.planSemanalRecetas = [];
+        saveState();
+        renderWeeklyPlanBar();
+        showToast('Plan semanal vaciado');
+      }
+    });
+
+    function renderPruebasLog() {
+      const el = document.getElementById('pruebas-log-list');
+      if (!el) return;
+      const list = appState.pruebasLog || [];
+      if (!list.length) {
+        el.innerHTML = '<p class="text-xs text-cacao/60">Sin pruebas registradas aún. Escala una receta a <strong>1/4, 1/3, 1/2</strong> o por unidades y pulsa <strong>+ Registrar Prueba</strong>.</p>';
+        return;
+      }
+      el.innerHTML = list.map((p, idx) => {
+        const badgeCls = p.status === 'Aprobada'
+          ? 'bg-cancha/15 text-cancha'
+          : (p.status === 'Descartada' ? 'bg-cereza/15 text-cereza' : 'bg-dorado/40 text-cacao');
+        return `
+          <div class="p-3 rounded-xl bg-crema border border-cacao/10 text-xs sm:text-sm flex flex-wrap items-start justify-between gap-2">
+            <div class="space-y-0.5 min-w-0">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <strong class="text-cacao">${escapeGoalHtml(p.recipeName)}</strong>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-tiza border border-cacao/15">${escapeGoalHtml(p.multLabel)}</span>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${badgeCls}">${escapeGoalHtml(p.status)}</span>
+                <span class="text-xs text-naranja font-bold">${'★'.repeat(p.score || 3)}${'☆'.repeat(Math.max(0, 5 - (p.score || 3)))}</span>
+              </div>
+              <div class="text-xs text-cacao/80">${escapeGoalHtml(p.changes || 'Sin cambios anotados')}</div>
+              <div class="text-[11px] text-cacao/60">${p.date}${p.ovenTemp ? ` · Horno: ${p.ovenTemp}°C` : ''}${p.ovenMin ? ` · ${p.ovenMin} min` : ''}${p.notes ? ` · ${escapeGoalHtml(p.notes)}` : ''}</div>
+            </div>
+            <button type="button" data-i="${idx}" class="del-prueba text-xs font-semibold text-cereza hover:underline shrink-0">Borrar</button>
+          </div>`;
+      }).join('');
+    }
+
+    document.getElementById('btn-add-prueba-log').addEventListener('click', () => {
+      const rec = appState.recipes.find(r => r.id === selectedRecipeId) || appState.recipes[0];
+      const multLbl = formatRecipeMultLabel(getCurrentRecipeMult(rec));
+      openModal('🧪 Registrar Prueba de Receta', `
+        <div class="text-xs text-cacao/70">Receta activa: <strong>${escapeGoalHtml(rec.name)}</strong> (${multLbl})</div>
+        <input id="pr-changes" type="text" placeholder="¿Qué cambiaste? (ej. +20 g azúcar moreno, mantequilla fría)" class="w-full rounded-lg bg-crema border border-cacao/15 p-2 text-xs">
+        <div class="grid grid-cols-3 gap-2">
+          <input id="pr-temp" type="number" placeholder="°C (ej. 180)" class="rounded-lg bg-crema border border-cacao/15 p-2 text-xs">
+          <input id="pr-min" type="number" placeholder="Min (ej. 11)" class="rounded-lg bg-crema border border-cacao/15 p-2 text-xs">
+          <select id="pr-score" class="rounded-lg bg-crema border border-cacao/15 p-2 text-xs">
+            <option value="5">5/5 ★★★★★</option>
+            <option value="4" selected>4/5 ★★★★</option>
+            <option value="3">3/5 ★★★</option>
+            <option value="2">2/5 ★★</option>
+            <option value="1">1/5 ★</option>
+          </select>
+        </div>
+        <select id="pr-status" class="w-full rounded-lg bg-crema border border-cacao/15 p-2 text-xs">
+          <option value="Ajustar">Ajustar</option>
+          <option value="Aprobada">Aprobada (lista para vender)</option>
+          <option value="Descartada">Descartada</option>
+        </select>
+        <textarea id="pr-notes" rows="2" placeholder="Resultado de textura, sabor, borde, centro..." class="w-full rounded-lg bg-crema border border-cacao/15 p-2 text-xs"></textarea>
+        <button type="button" id="btn-save-prueba" class="w-full py-2 rounded-lg bg-cancha text-white font-bold text-xs">Guardar en Bitácora</button>
+      `);
+      document.getElementById('btn-save-prueba').addEventListener('click', () => {
+        appState.pruebasLog.unshift({
+          id: 'pr_' + Date.now(),
+          date: new Date().toISOString().slice(0, 10),
+          recipeId: rec.id,
+          recipeName: rec.name,
+          multLabel: multLbl,
+          changes: document.getElementById('pr-changes').value.trim(),
+          ovenTemp: document.getElementById('pr-temp').value.trim(),
+          ovenMin: document.getElementById('pr-min').value.trim(),
+          score: parseInt(document.getElementById('pr-score').value, 10) || 4,
+          status: document.getElementById('pr-status').value,
+          notes: document.getElementById('pr-notes').value.trim()
+        });
+        saveState();
+        closeModal();
+        renderPruebasLog();
+        showToast('Prueba guardada en la Bitácora');
+      });
+    });
+
+    document.getElementById('pruebas-log-list').addEventListener('click', e => {
+      const btn = e.target.closest('.del-prueba');
+      if (btn) {
+        appState.pruebasLog.splice(parseInt(btn.dataset.i, 10), 1);
+        saveState();
+        renderPruebasLog();
+      }
+    });
+    document.getElementById('btn-open-conversions').addEventListener('click', () => {
+      openModal('⚖️ Conversiones de Cocina (g ↔ ml / L)', `
+        <div class="p-3 rounded-xl bg-crema border border-dorado/60 space-y-2.5 text-xs">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-bold text-cacao">Conversor Bidireccional</span>
+            <button type="button" id="conv-swap" class="px-2 py-0.5 rounded-lg bg-tiza border border-cacao/15 text-[11px] font-bold hover:bg-dorado/30 transition">⇄ Invertir</button>
+          </div>
+          <div>
+            <label for="conv-ing" class="block text-[11px] font-semibold text-cacao/70 mb-1">Ingrediente (ajusta la densidad real)</label>
+            <select id="conv-ing" class="w-full rounded-lg bg-tiza border border-cacao/15 p-2 font-medium">
+              <option value="agua">Agua (1 L = 1.000 g)</option>
+              <option value="leche" selected>Leche (1 L ≈ 1.030 g)</option>
+              <option value="aceite">Aceite vegetal (1 L ≈ 920 g)</option>
+              <option value="vainilla">Vainilla / extracto (1 L ≈ 950 g)</option>
+              <option value="crema">Crema de leche (1 L ≈ 1.010 g)</option>
+              <option value="miel">Miel / sirope (1 L ≈ 1.420 g)</option>
+              <option value="huevo">Huevo batido (1 L ≈ 1.030 g)</option>
+              <option value="mantequilla">Mantequilla / margarina normal (1 L ≈ 950 g)</option>
+              <option value="mantequilla_derretida">Mantequilla / margarina derretida (1 L ≈ 910 g)</option>
+              <option value="harina">Harina de trigo (1 L ≈ 510 g)</option>
+              <option value="azucar">Azúcar blanca (1 L ≈ 850 g)</option>
+              <option value="moreno">Azúcar moreno (1 L ≈ 850 g)</option>
+              <option value="glass">Azúcar glass (1 L ≈ 510 g)</option>
+              <option value="cacao">Cacao en polvo (1 L ≈ 360 g)</option>
+              <option value="maicena">Maicena (1 L ≈ 550 g)</option>
+            </select>
+          </div>
+          <div class="grid grid-cols-3 gap-1.5 items-end">
+            <div>
+              <label for="conv-qty" class="block text-[10px] font-semibold text-cacao/65 mb-0.5">Cantidad</label>
+              <input id="conv-qty" type="number" step="any" min="0" value="250" class="w-full rounded-lg bg-tiza border border-cacao/15 p-2 font-bold tabular-nums">
+            </div>
+            <div>
+              <label for="conv-from" class="block text-[10px] font-semibold text-cacao/65 mb-0.5">De</label>
+              <select id="conv-from" class="w-full rounded-lg bg-tiza border border-cacao/15 p-2 font-medium">
+                <option value="ml" selected>ml</option>
+                <option value="l">Litros (L)</option>
+                <option value="g">Gramos (g)</option>
+                <option value="kg">Kilos (kg)</option>
+                <option value="cup">Taza (240 ml)</option>
+                <option value="tbsp">Cda (15 ml)</option>
+                <option value="tsp">Cdita (5 ml)</option>
+                <option value="oz">Oz peso (28,35 g)</option>
+              </select>
+            </div>
+            <div>
+              <label for="conv-to" class="block text-[10px] font-semibold text-cacao/65 mb-0.5">A</label>
+              <select id="conv-to" class="w-full rounded-lg bg-tiza border border-cacao/15 p-2 font-medium">
+                <option value="g" selected>Gramos (g)</option>
+                <option value="kg">Kilos (kg)</option>
+                <option value="ml">ml</option>
+                <option value="l">Litros (L)</option>
+                <option value="cup">Taza (240 ml)</option>
+                <option value="tbsp">Cda (15 ml)</option>
+                <option value="tsp">Cdita (5 ml)</option>
+                <option value="oz">Oz peso (28,35 g)</option>
+              </select>
+            </div>
+          </div>
+          <div class="p-2.5 rounded-lg bg-tiza border border-cacao/10 flex items-center justify-between gap-2">
+            <span id="conv-result" class="font-display text-lg font-bold text-cereza tabular-nums">≈ 257,5 g</span>
+            <span id="conv-extra" class="text-[11px] text-cacao/60 tabular-nums text-right"></span>
+          </div>
+          <div class="flex flex-wrap gap-1.5 pt-0.5">
+            <button type="button" data-p="g-l" class="conv-preset px-2 py-1 rounded bg-tiza border border-cacao/15 text-[10px] font-semibold hover:bg-dorado/30">g → L</button>
+            <button type="button" data-p="l-g" class="conv-preset px-2 py-1 rounded bg-tiza border border-cacao/15 text-[10px] font-semibold hover:bg-dorado/30">L → g</button>
+            <button type="button" data-p="ml-g" class="conv-preset px-2 py-1 rounded bg-tiza border border-cacao/15 text-[10px] font-semibold hover:bg-dorado/30">ml → g</button>
+            <button type="button" data-p="cup-g" class="conv-preset px-2 py-1 rounded bg-tiza border border-cacao/15 text-[10px] font-semibold hover:bg-dorado/30">Taza → g</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2 text-[11px]">
+          <div class="p-2.5 rounded-xl bg-crema border border-cacao/10 space-y-1">
+            <div class="font-bold text-cacao">🥚 Huevos en gramos</div>
+            <div>1 huevo mediano ≈ <strong>50 g</strong></div>
+            <div>1/2 huevo ≈ <strong>25 g</strong></div>
+            <div>1/3 huevo ≈ <strong>17 g</strong></div>
+            <div>1/4 huevo ≈ <strong>12–13 g</strong></div>
+          </div>
+          <div class="p-2.5 rounded-xl bg-crema border border-cacao/10 space-y-1">
+            <div class="font-bold text-cacao">🔥 Referencia de horno</div>
+            <div>Chispas minis: <strong>180°C · 8–10 min</strong></div>
+            <div>Craqueladas: <strong>180°C · 10–12 min</strong></div>
+            <div>Rellenas: <strong>180°C · 12–14 min</strong></div>
+            <div>Roles: <strong>180°C · 18–22 min</strong></div>
+          </div>
+        </div>
+      `);
+      // Densidad en gramos por ml (g/ml)
+      const density = {
+        agua: 1.0, leche: 1.03, aceite: 0.92, vainilla: 0.95,
+        crema: 1.01, miel: 1.42, huevo: 1.03, mantequilla: 0.95, mantequilla_derretida: 0.91,
+        harina: 0.51, azucar: 0.85, moreno: 0.85, glass: 0.51,
+        cacao: 0.36, maicena: 0.55
+      };
+      const unitLabels = { g: 'g', kg: 'kg', ml: 'ml', l: 'L', cup: 'taza(s)', tbsp: 'cda(s)', tsp: 'cdita(s)', oz: 'oz' };
+      const toGrams = (val, unit, d) => {
+        if (unit === 'g') return val;
+        if (unit === 'kg') return val * 1000;
+        if (unit === 'oz') return val * 28.3495;
+        if (unit === 'ml') return val * d;
+        if (unit === 'l') return val * 1000 * d;
+        if (unit === 'cup') return val * 240 * d;
+        if (unit === 'tbsp') return val * 15 * d;
+        if (unit === 'tsp') return val * 5 * d;
+        return val;
+      };
+      const fromGrams = (g, unit, d) => {
+        if (unit === 'g') return g;
+        if (unit === 'kg') return g / 1000;
+        if (unit === 'oz') return g / 28.3495;
+        if (unit === 'ml') return g / d;
+        if (unit === 'l') return g / (1000 * d);
+        if (unit === 'cup') return g / (240 * d);
+        if (unit === 'tbsp') return g / (15 * d);
+        if (unit === 'tsp') return g / (5 * d);
+        return g;
+      };
+      const updateConv = () => {
+        const q = Math.max(0, parseFloat(document.getElementById('conv-qty').value) || 0);
+        const f = document.getElementById('conv-from').value;
+        const t = document.getElementById('conv-to').value;
+        const ing = document.getElementById('conv-ing').value;
+        const d = density[ing] || 1.0;
+        const g = toGrams(q, f, d);
+        const out = fromGrams(g, t, d);
+        const fmt = n => (Math.round(n * 1000) / 1000).toLocaleString('es-VE', { maximumFractionDigits: t === 'l' || t === 'kg' ? 3 : 1 });
+        document.getElementById('conv-result').textContent = `≈ ${fmt(out)} ${unitLabels[t]}`;
+        document.getElementById('conv-extra').textContent = `${fmtInvQty(g)} g · ${fmtInvQty(g / d)} ml`;
+      };
+      ['conv-qty', 'conv-from', 'conv-to', 'conv-ing'].forEach(id => {
+        document.getElementById(id).addEventListener('input', updateConv);
+        document.getElementById(id).addEventListener('change', updateConv);
+      });
+      document.getElementById('conv-swap').addEventListener('click', () => {
+        const fEl = document.getElementById('conv-from');
+        const tEl = document.getElementById('conv-to');
+        const tmp = fEl.value; fEl.value = tEl.value; tEl.value = tmp;
+        updateConv();
+      });
+      document.querySelectorAll('.conv-preset').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const p = btn.dataset.p;
+          const qEl = document.getElementById('conv-qty');
+          const fEl = document.getElementById('conv-from');
+          const tEl = document.getElementById('conv-to');
+          if (p === 'g-l') { fEl.value = 'g'; tEl.value = 'l'; qEl.value = 500; }
+          else if (p === 'l-g') { fEl.value = 'l'; tEl.value = 'g'; qEl.value = 1; }
+          else if (p === 'ml-g') { fEl.value = 'ml'; tEl.value = 'g'; qEl.value = 90; }
+          else if (p === 'cup-g') { fEl.value = 'cup'; tEl.value = 'g'; qEl.value = 1; }
+          updateConv();
+        });
+      });
+      updateConv();
+    });
+
+    document.getElementById('btn-import-recipe').addEventListener('click', () => {
+      openModal('📥 Importar Receta (desde el Chef)', `
+        <p class="text-xs text-cacao/70">Pega el bloque <strong>JSON</strong> o texto simple que te dé Gemini (una línea por ingrediente: <code>Nombre | usado | unidad | precio_paq_bs | cant_paq | proveedor | marca</code>).</p>
+        <div class="grid grid-cols-2 gap-2">
+          <input id="imp-rec-name" type="text" placeholder="Nombre (si usas texto simple)" class="rounded-lg bg-crema border border-cacao/15 p-2 text-xs">
+          <input id="imp-rec-yield" type="text" placeholder="Rendimiento (ej. 16 galletas)" class="rounded-lg bg-crema border border-cacao/15 p-2 text-xs">
+        </div>
+        <textarea id="imp-rec-raw" rows="6" placeholder="Pega aquí el JSON o lista de ingredientes..." class="w-full rounded-xl bg-crema border border-cacao/15 p-2.5 text-xs font-mono focus:outline-none focus:border-naranja"></textarea>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" id="btn-imp-demo-rv" class="px-3 py-2 rounded-lg bg-dorado/30 hover:bg-dorado/50 text-cacao text-xs font-bold border border-dorado/70">🧪 Cargar ejemplo Red Velvet</button>
+          <button type="button" id="btn-imp-parse" class="flex-1 py-2 rounded-lg bg-cancha text-white text-xs font-bold">Importar a Recetas</button>
+        </div>
+      `);
+      document.getElementById('btn-imp-demo-rv').addEventListener('click', () => {
+        document.getElementById('imp-rec-name').value = 'Red Velvet (Prueba)';
+        document.getElementById('imp-rec-yield').value = '16 galletas (8 paq. de 2 uds)';
+        document.getElementById('imp-rec-raw').value = [
+          'Harina | 260 | g | 2812.06 | 900 | Farmatodo | Mary Todo Uso',
+          'Cacao | 20 | g | 29057.97 | 800 | MercadoLibre | KKO Real',
+          'Margarina Mavesa | 115 | g | 2812.06 | 250 | Farmatodo | Mavesa',
+          'Azúcar | 150 | g | 2812.06 | 1000 | Farmatodo | Montalbán',
+          'Huevos | 1 | uds | 6561.48 | 30 | Emporium | Cartón 30u',
+          'Gotas chocolate | 120 | g | 7498.83 | 500 | MercadoLibre | Chocolate blanco',
+          'Vainilla | 5 | ml | 5624.12 | 150 | Farmatodo | McCormick'
+        ].join('\n');
+      });
+      document.getElementById('btn-imp-parse').addEventListener('click', () => {
+        const raw = document.getElementById('imp-rec-raw').value.trim();
+        if (!raw) { showToast('Pega una receta o carga el ejemplo primero'); return; }
+        let newRec = null;
+        if (raw.startsWith('{')) {
+          try {
+            const obj = JSON.parse(raw);
+            if (!obj.name || !Array.isArray(obj.ingredients)) throw new Error('Formato inválido');
+            newRec = {
+              id: 'rec_' + Date.now(),
+              name: String(obj.name),
+              yieldDesc: String(obj.yieldDesc || '1 tanda'),
+              ingredients: obj.ingredients.map(ing => ({
+                name: String(ing.name || 'Ingrediente'),
+                brand: String(ing.brand || 'Genérica'),
+                pkgPriceBs: parseFloat(ing.pkgPriceBs) || 0,
+                pkgQty: Math.max(1, parseFloat(ing.pkgQty) || 1),
+                usedQty: parseFloat(ing.usedQty) || 1,
+                unit: String(ing.unit || 'g'),
+                provider: String(ing.provider || 'Por definir')
+              }))
+            };
+          } catch (err) {
+            showToast('JSON inválido: revisa el formato o usa texto simple');
+            return;
+          }
+        } else {
+          const lines = raw.split(/\n+/).map(l => l.trim()).filter(Boolean);
+          const ingredients = lines.map(line => {
+            const parts = line.split('|').map(p => p.trim());
+            return {
+              name: parts[0] || 'Ingrediente',
+              usedQty: parseFloat(parts[1]) || 1,
+              unit: parts[2] || 'g',
+              pkgPriceBs: parseFloat(parts[3]) || 0,
+              pkgQty: Math.max(1, parseFloat(parts[4]) || 1000),
+              provider: parts[5] || 'Por definir',
+              brand: parts[6] || 'Genérica'
+            };
+          });
+          if (!ingredients.length) { showToast('No se detectaron ingredientes'); return; }
+          newRec = {
+            id: 'rec_' + Date.now(),
+            name: document.getElementById('imp-rec-name').value.trim() || 'Receta Importada',
+            yieldDesc: document.getElementById('imp-rec-yield').value.trim() || '1 tanda',
+            ingredients
+          };
+        }
+        appState.recipes.push(newRec);
+        selectedRecipeId = newRec.id;
+        recipeEditMode = false;
+        saveState();
+        closeModal();
+        renderRecipes();
+        showToast(`📥 "${newRec.name}" importada (${newRec.ingredients.length} ingredientes)`);
+      });
+    });
+
     document.getElementById('btn-add-recipe').addEventListener('click', () => {
       openModal('+ Nueva Receta', `
         <input id="nr-name" type="text" placeholder="Nombre de la receta (ej. Galletas Red Velvet)" class="w-full rounded-lg bg-crema border border-cacao/15 p-2">
@@ -1487,7 +2217,38 @@
       });
     });
 
-    document.getElementById('recipe-batch').addEventListener('change', renderRecipes);
+    document.getElementById('recipe-batch').addEventListener('change', e => {
+      if (e.target.value !== 'custom') {
+        customRecipeTargetUnits = null;
+        document.getElementById('recipe-target-units').value = '';
+      }
+      renderRecipes();
+    });
+    document.getElementById('recipe-test-bar').addEventListener('click', e => {
+      const pill = e.target.closest('.rec-scale-pill');
+      if (pill) {
+        customRecipeTargetUnits = null;
+        document.getElementById('recipe-target-units').value = '';
+        document.getElementById('recipe-batch').value = pill.dataset.mult;
+        renderRecipes();
+      } else if (e.target.id === 'btn-clear-target-units') {
+        customRecipeTargetUnits = null;
+        document.getElementById('recipe-target-units').value = '';
+        document.getElementById('recipe-batch').value = '1';
+        renderRecipes();
+      }
+    });
+    document.getElementById('recipe-target-units').addEventListener('input', e => {
+      const val = parseFloat(e.target.value);
+      if (val > 0) {
+        customRecipeTargetUnits = val;
+        document.getElementById('recipe-batch').value = 'custom';
+      } else {
+        customRecipeTargetUnits = null;
+        document.getElementById('recipe-batch').value = '1';
+      }
+      renderRecipes();
+    });
     document.getElementById('recipe-selector-btns').addEventListener('click', e => {
       const btn = e.target.closest('.recipe-sel-btn');
       if (btn) {
@@ -1536,7 +2297,8 @@
         });
       } else if (e.target.closest('.btn-realizar-receta')) {
         const rid = e.target.closest('.btn-realizar-receta').dataset.rid;
-        const mult = parseInt(document.getElementById('recipe-batch').value, 10) || 1;
+        const rec = appState.recipes.find(r => r.id === rid);
+        const mult = getCurrentRecipeMult(rec);
         realizarReceta(rid, mult);
       } else if (e.target.classList.contains('del-rec-ing')) {
         const rid = e.target.dataset.rid;
@@ -1562,13 +2324,50 @@
     });
 
     // --- COMPRAS SEMANALES ---
+    function getAggregatedPlanItems() {
+      const plan = appState.planSemanalRecetas || [];
+      const map = new Map();
+      plan.forEach(entry => {
+        const rec = appState.recipes.find(r => r.id === entry.recipeId);
+        if (!rec) return;
+        const m = (parseFloat(entry.mult) || 1) * shoppingMult;
+        (rec.ingredients || []).forEach(ing => {
+          const k = `${normalizeInvName(ing.name)}__${normalizeInvUnit(ing.unit)}`;
+          const need = ing.usedQty * m;
+          if (!map.has(k)) {
+            map.set(k, {
+              key: `plan_${k}`,
+              name: ing.name,
+              unit: ing.unit,
+              brand: ing.brand,
+              provider: ing.provider,
+              pkgPriceBs: ing.pkgPriceBs,
+              pkgQty: Math.max(1, ing.pkgQty),
+              neededQty: 0,
+              sources: []
+            });
+          }
+          const row = map.get(k);
+          row.neededQty += need;
+          row.sources.push(`${rec.name} (${entry.multLabel})`);
+        });
+      });
+      return Array.from(map.values());
+    }
+
     function renderShopping() {
       const filterEl = document.getElementById('shopping-filter');
-      const prevVal = filterEl.value;
-      filterEl.innerHTML = appState.recipes.map(r => `<option value="${r.id}">${r.name}</option>`).join('') + '<option value="all">Todas las recetas</option>';
+      const prevVal = filterEl.dataset.forcePlan === '1' ? '__plan__' : filterEl.value;
+      delete filterEl.dataset.forcePlan;
+      const plan = appState.planSemanalRecetas || [];
+      filterEl.innerHTML =
+        `<option value="__plan__">📅 Plan de esta semana (${plan.length})</option>` +
+        appState.recipes.map(r => `<option value="${r.id}">${r.name}</option>`).join('') +
+        '<option value="all">Todas las recetas</option>';
       if ([...filterEl.options].some(o => o.value === prevVal)) filterEl.value = prevVal;
+      else if (plan.length) filterEl.value = '__plan__';
       const filter = filterEl.value;
-      const list = filter === 'all' ? appState.recipes : appState.recipes.filter(r => r.id === filter);
+      const bannerEl = document.getElementById('shop-plan-banner');
       const pendingHtml = [], doneHtml = [];
       let pendBs = 0, totalBs = 0;
 
@@ -1581,6 +2380,60 @@
       document.getElementById('shop-mult-lbl-1').textContent = `×${shoppingMult}`;
       document.getElementById('shop-mult-lbl-2').textContent = `×${shoppingMult}`;
 
+      if (filter === '__plan__') {
+        if (!plan.length) {
+          bannerEl.classList.remove('hidden');
+          bannerEl.innerHTML = 'No tienes recetas en el plan de esta semana todavía. Ve a <strong>Recetas</strong> y pulsa <strong>+ Añadir receta actual</strong> o <strong>Elegir varias...</strong> para generar tu lista automática.';
+          document.getElementById('shop-pend-total-bs').textContent = fmtBs(0);
+          document.getElementById('shop-pend-total-usd').textContent = fmtUSD(0);
+          document.getElementById('shop-all-total-bs').textContent = fmtBs(0);
+          document.getElementById('shop-all-total-usd').textContent = fmtUSD(0);
+          document.getElementById('shopping-pending').innerHTML = '<p class="text-xs text-cacao/60">Lista vacía hasta que elijas recetas en Recetas.</p>';
+          document.getElementById('shopping-done').innerHTML = '<p class="text-xs text-cacao/60">Aún no has marcado compras del plan.</p>';
+          return;
+        }
+        bannerEl.classList.remove('hidden');
+        bannerEl.innerHTML = `<div class="flex flex-wrap items-center gap-1.5"><strong class="text-cancha">Plan activo:</strong> ${plan.map(p => `<span class="px-2 py-0.5 rounded-full bg-tiza border border-cancha/30 font-semibold">${escapeGoalHtml(p.recipeName)} (${escapeGoalHtml(p.multLabel)})</span>`).join('')}</div><div class="text-[11px] text-cacao/70">Los ingredientes repetidos ya están sumados y se descuenta tu stock disponible en Inventario.</div>`;
+        const agg = getAggregatedPlanItems();
+        agg.forEach(item => {
+          const curInv = getInvStockFor(item.name, item.unit);
+          const missingQty = Math.max(0, Math.round((item.neededQty - curInv) * 100) / 100);
+          const pkgsToBuy = missingQty > 0 ? Math.ceil(missingQty / item.pkgQty) : 0;
+          const estCostBs = pkgsToBuy * item.pkgPriceBs;
+          const checked = !!appState.comprasChecked[item.key];
+          totalBs += estCostBs;
+          if (!checked) pendBs += estCostBs;
+          const needBadge = missingQty > 0
+            ? `<span class="text-cereza font-bold">Faltan ${fmtInvQty(missingQty)} ${item.unit} (${pkgsToBuy} paq.)</span>`
+            : `<span class="text-cancha font-bold">✅ Te alcanza con tu inventario</span>`;
+          const row = `
+            <div class="flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl bg-crema border border-cacao/10 text-xs sm:text-sm">
+              <label class="flex items-start gap-2.5 cursor-pointer min-w-0">
+                <input type="checkbox" data-key="${item.key}" data-plan-name="${escapeGoalHtml(item.name)}" data-plan-unit="${escapeGoalHtml(item.unit)}" data-plan-qty="${pkgsToBuy * item.pkgQty}" data-plan-brand="${escapeGoalHtml(item.brand || '')}" class="shop-plan-check w-4 h-4 mt-0.5 rounded" ${checked ? 'checked' : ''} ${pkgsToBuy === 0 && !checked ? 'disabled' : ''}>
+                <div>
+                  <span class="${checked ? 'line-through text-cacao/50' : 'font-semibold text-cacao'}">${escapeGoalHtml(item.name)} — Necesitas ${fmtInvQty(item.neededQty)} ${item.unit}</span>
+                  <span class="block text-[11px] text-cacao/65 tabular-nums">En Inv: ${fmtInvQty(curInv)} ${item.unit} · ${needBadge}</span>
+                  <span class="block text-[10px] text-cacao/50">${escapeGoalHtml(item.sources.join(' + '))}</span>
+                </div>
+              </label>
+              <div class="text-right tabular-nums shrink-0">
+                <div class="font-bold text-cacao">${fmtBs(estCostBs)}</div>
+                <div class="text-[11px] text-cacao/65">${fmtUSD(estCostBs / appState.bcv)} · ${escapeGoalHtml(item.provider || '')}</div>
+              </div>
+            </div>`;
+          if (checked) doneHtml.push(row);
+          else pendingHtml.push(row);
+        });
+        document.getElementById('shop-pend-total-bs').textContent = fmtBs(pendBs);
+        document.getElementById('shop-pend-total-usd').textContent = fmtUSD(pendBs / appState.bcv);
+        document.getElementById('shop-all-total-bs').textContent = fmtBs(totalBs);
+        document.getElementById('shop-all-total-usd').textContent = fmtUSD(totalBs / appState.bcv);
+        document.getElementById('shopping-pending').innerHTML = pendingHtml.length ? pendingHtml.join('') : '<p class="text-xs text-cacao/60">Todo comprado o cubierto por inventario.</p>';
+        document.getElementById('shopping-done').innerHTML = doneHtml.length ? doneHtml.join('') : '<p class="text-xs text-cacao/60">Aún no has marcado compras del plan.</p>';
+        return;
+      }
+
+      bannerEl.classList.add('hidden');
       list.forEach(r => {
         r.ingredients.forEach((ing, idx) => {
           const key = `${r.id}_${idx}`;
@@ -1629,6 +2482,29 @@
     });
     document.getElementById('btn-shop-check-all').addEventListener('click', () => {
       const filter = document.getElementById('shopping-filter').value;
+      if (filter === '__plan__') {
+        const agg = getAggregatedPlanItems();
+        let added = 0;
+        agg.forEach(item => {
+          const curInv = getInvStockFor(item.name, item.unit);
+          const missingQty = Math.max(0, item.neededQty - curInv);
+          const pkgsToBuy = missingQty > 0 ? Math.ceil(missingQty / item.pkgQty) : 0;
+          if (!appState.comprasChecked[item.key] && pkgsToBuy > 0) {
+            appState.comprasChecked[item.key] = true;
+            const addQty = pkgsToBuy * item.pkgQty;
+            addToInventory({
+              name: item.name, qty: addQty, unit: item.unit, brand: item.brand,
+              category: item.name.toLowerCase().includes('bolsa') || item.name.toLowerCase().includes('caja') ? 'Empaque' : 'Ingrediente',
+              sourceLabel: 'Compra (Plan semanal)'
+            });
+            appState.comprasAddedToInv[item.key] = { name: item.name, qty: addQty, unit: item.unit };
+            added++;
+          }
+        });
+        if (added > 0) { saveState(); renderShopping(); showToast(`✅ ${added} faltantes del plan sumados al Inventario`); }
+        else showToast('No hay faltantes pendientes en el plan');
+        return;
+      }
       const list = filter === 'all' ? appState.recipes : appState.recipes.filter(r => r.id === filter);
       let count = 0;
       list.forEach(r => {
@@ -1660,6 +2536,32 @@
     });
 
     document.getElementById('panel-compras').addEventListener('change', e => {
+      if (e.target.classList.contains('shop-plan-check')) {
+        const key = e.target.dataset.key;
+        const name = e.target.dataset.planName;
+        const unit = e.target.dataset.planUnit;
+        const brand = e.target.dataset.planBrand;
+        const qty = parseFloat(e.target.dataset.planQty) || 0;
+        const isChecked = e.target.checked;
+        appState.comprasChecked[key] = isChecked;
+        if (isChecked && qty > 0) {
+          addToInventory({
+            name, qty, unit, brand,
+            category: name.toLowerCase().includes('bolsa') || name.toLowerCase().includes('caja') ? 'Empaque' : 'Ingrediente',
+            sourceLabel: 'Compra (Plan semanal)'
+          });
+          appState.comprasAddedToInv[key] = { name, qty, unit };
+          showToast(`✅ ${name} (+${fmtInvQty(qty)} ${unit}) añadido al Inventario`);
+        } else if (!isChecked && appState.comprasAddedToInv[key]) {
+          const prev = appState.comprasAddedToInv[key];
+          deductFromInventory(prev.name, prev.qty, prev.unit, 'Desmarcado en Plan semanal');
+          delete appState.comprasAddedToInv[key];
+          showToast(`↩️ ${name} revertido del Inventario`);
+        }
+        saveState();
+        renderShopping();
+        return;
+      }
       if (e.target.classList.contains('shop-check')) {
         const key = e.target.dataset.key;
         const rid = e.target.dataset.rid;
@@ -1755,7 +2657,102 @@
     document.getElementById('prod-type').addEventListener('change', updateProdCalc);
     document.getElementById('prod-qty').addEventListener('input', updateProdCalc);
 
+    function renderProdPlanner() {
+      const el = document.getElementById('prod-plan-body');
+      if (!el) return;
+      const mode = document.getElementById('prod-plan-filter').value;
+      const orders = mode === 'pending' ? appState.pedidos.filter(p => !p.paid) : appState.pedidos;
+      if (!orders.length) {
+        el.innerHTML = `<div class="p-4 rounded-xl bg-crema border border-dashed border-cacao/20 text-xs text-cacao/70 flex flex-wrap items-center justify-between gap-2">
+          <span>No hay pedidos ${mode === 'pending' ? 'pendientes' : 'registrados'} para planificar el horno.</span>
+          <span class="text-cacao/55">Usa <strong>🧪 Cargar pedidos demo</strong> arriba si quieres probar el planificador.</span>
+        </div>`;
+        return;
+      }
+
+      const totals = { chispas: 0, craq: 0, rellena: 0, rol: 0 }; // in individual pieces
+      orders.forEach(o => {
+        const lines = Array.isArray(o.items) && o.items.length ? o.items : [{ productId: o.productId, qty: o.qty }];
+        lines.forEach(ln => {
+          const q = Number(ln.qty) || 0;
+          const id = ln.productId || '';
+          if (id === 'chispas') totals.chispas += q * 5;
+          else if (id === 'craq') totals.craq += q * 2;
+          else if (id === 'rellena') totals.rellena += q;
+          else if (id === 'rol') totals.rol += q;
+          else if (id === 'recreo') { totals.chispas += q * 5; totals.craq += q * 1; }
+          else if (id === 'post') { totals.rellena += q * 2; }
+          else if (id === 'domingo') { totals.rol += q * 2; totals.chispas += q * 5; totals.craq += q * 2; }
+        });
+      });
+
+      const meta = [
+        { key: 'chispas', name: 'Chispas Clásicas', trayCap: 48, rid: 'normales', batchUnits: 165 },
+        { key: 'craq', name: 'Craqueladas', trayCap: 16, rid: 'craqueladas', batchUnits: 16 },
+        { key: 'rellena', name: 'Grandes Rellenas', trayCap: 6, rid: 'rellenas', batchUnits: 20 },
+        { key: 'rol', name: 'Roles de Canela', trayCap: 12, rid: 'roles', batchUnits: 12 }
+      ].filter(m => totals[m.key] > 0);
+
+      let totalTraysAll = 0;
+      const rows = meta.map(m => {
+        const pcs = totals[m.key];
+        const trays = Math.ceil(pcs / m.trayCap);
+        totalTraysAll += trays;
+        const rec = appState.recipes.find(r => r.id === m.rid);
+        const needMult = pcs / m.batchUnits;
+        const check = rec ? getRecipeStockCheck(rec, needMult) : { canMake: false, items: [] };
+        const missing = check.items.filter(x => !x.ok).map(x => `${x.name} (${fmtInvQty(x.missing)} ${x.unit})`);
+        return `
+          <div class="p-3 rounded-xl bg-crema border border-cacao/10 text-xs sm:text-sm flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <strong class="text-cacao">${m.name}</strong>
+              <span class="block text-[11px] text-cacao/65">Necesitas <strong>${pcs} uds</strong> · Equivale a ~${formatRecipeMultLabel(needMult)} de receta</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="px-2.5 py-1 rounded-lg bg-tiza border border-cacao/15 font-bold text-cacao tabular-nums">${trays} bandeja${trays === 1 ? '' : 's'}</span>
+              <span class="px-2.5 py-1 rounded-lg text-[11px] font-semibold ${check.canMake ? 'bg-cancha/15 text-cancha' : 'bg-cereza/15 text-cereza'}">
+                ${check.canMake ? '✅ Stock OK' : `⚠️ Falta: ${missing.slice(0, 2).join(', ')}${missing.length > 2 ? '…' : ''}`}
+              </span>
+            </div>
+          </div>`;
+      }).join('');
+
+      el.innerHTML = `${rows}<div class="text-xs font-semibold text-cacao/80 pt-1">Total estimado de horno: <strong class="text-cereza">${totalTraysAll} bandeja${totalTraysAll === 1 ? '' : 's'}</strong> (${orders.length} pedido${orders.length === 1 ? '' : 's'} agrupado${orders.length === 1 ? '' : 's'}).</div>`;
+    }
+
+    document.getElementById('prod-plan-filter').addEventListener('change', renderProdPlanner);
+    document.getElementById('btn-load-demo-orders').addEventListener('click', () => {
+      const demo = [
+        { client: 'Camila (Demo)', productId: 'chispas', qty: 4, paid: false },
+        { client: 'Mateo (Demo)', productId: 'domingo', qty: 2, paid: false },
+        { client: 'Valeria (Demo)', productId: 'craq', qty: 3, paid: false }
+      ];
+      demo.forEach((d, idx) => {
+        const cat = appState.catalog.find(c => c.id === d.productId);
+        if (cat) {
+          appState.pedidos.unshift({
+            id: 'demo_' + Date.now() + '_' + idx,
+            date: new Date().toISOString().slice(0, 10),
+            weekKey: getMondayKey(),
+            client: d.client,
+            productId: cat.id,
+            productName: cat.name,
+            qty: d.qty,
+            priceUsd: cat.priceUsd,
+            costUsd: cat.costUsd,
+            paid: d.paid,
+            channel: 'Demo'
+          });
+        }
+      });
+      saveState();
+      renderProdPlanner();
+      renderDashboard();
+      showToast('🧪 3 pedidos demo cargados para probar');
+    });
+
     function renderProduccion() {
+      renderProdPlanner();
       updateProdCalc();
       const el = document.getElementById('bake-list');
       if (!appState.horneado.length) {
@@ -1796,6 +2793,7 @@
           </div>
           <div class="flex items-center gap-2">
             <span class="font-bold tabular-nums">${fmtUSD(p.qty * p.priceUsd)} (${fmtBs(ceil50(p.qty * p.priceUsd * appState.bcv))})</span>
+            <button type="button" data-id="${p.id}" class="wa-order-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-dorado/40 hover:bg-dorado/60 text-cacao border border-dorado/70 transition">${p.paid ? '💬 Recibo WA' : '💬 Cobrar WA'}</button>
             <button type="button" data-id="${p.id}" class="toggle-pay px-2.5 py-1 rounded-lg text-xs font-semibold ${p.paid ? 'bg-crema text-cacao' : 'bg-cancha text-white'}">
               ${p.paid ? 'Marcar Pendiente' : 'Marcar Pagado'}
             </button>
@@ -1816,10 +2814,73 @@
       renderPagos();
     });
     document.getElementById('pay-search').addEventListener('input', renderPagos);
+    function openWaOrderModal(order) {
+      const totalUsd = order.qty * order.priceUsd;
+      const totalBs = ceil50(totalUsd * appState.bcv);
+      const pm = appState.pagoMovilInfo || { banco: '', telefono: '', cedula: '' };
+      const buildMsg = () => {
+        const b = document.getElementById('pm-banco').value.trim();
+        const t = document.getElementById('pm-tel').value.trim();
+        const c = document.getElementById('pm-ci').value.trim();
+        const pmBlock = (!order.paid && (b || t || c))
+          ? `\n\n📲 *Pago Móvil:*\n${b ? `Banco: ${b}\n` : ''}${t ? `Tel: ${t}\n` : ''}${c ? `CI: ${c}` : ''}`
+          : '';
+        const linesTxt = Array.isArray(order.items) && order.items.length
+          ? order.items.map(it => `• ${it.qty}× ${it.productName} (${fmtUSD(it.qty * it.priceUsd)})`).join('\n')
+          : `• ${order.qty}× ${order.productName}`;
+        if (order.paid) {
+          return `¡Hola ${order.client}! 🍪\nConfirmamos tu pago en *Ke Rikura*:\n${linesTxt}\n• Total pagado: ${fmtUSD(totalUsd)} (${fmtBs(totalBs)})\n\n¡Gracias por tu compra!`;
+        }
+        return `¡Hola ${order.client}! 🍪\nTu pedido en *Ke Rikura* está listo:\n${linesTxt}\n• Total: *${fmtUSD(totalUsd)} / ${fmtBs(totalBs)}* (BCV: ${fmtBs(appState.bcv)}/$)${pmBlock}\n\nAvísame cuando realices el pago. ¡Gracias!`;
+      };
+
+      openModal(order.paid ? '💬 Recibo por WhatsApp' : '💬 Cobrar por WhatsApp', `
+        ${!order.paid ? `
+        <div class="grid grid-cols-3 gap-1.5">
+          <input id="pm-banco" type="text" value="${escapeGoalHtml(pm.banco || '')}" placeholder="Banco" class="rounded-lg bg-crema border border-cacao/15 p-2 text-xs">
+          <input id="pm-tel" type="text" value="${escapeGoalHtml(pm.telefono || '')}" placeholder="Teléfono" class="rounded-lg bg-crema border border-cacao/15 p-2 text-xs">
+          <input id="pm-ci" type="text" value="${escapeGoalHtml(pm.cedula || '')}" placeholder="Cédula" class="rounded-lg bg-crema border border-cacao/15 p-2 text-xs">
+        </div>` : `<input id="pm-banco" type="hidden" value=""><input id="pm-tel" type="hidden" value=""><input id="pm-ci" type="hidden" value="">`}
+        <textarea id="wa-order-msg" rows="7" class="w-full rounded-xl bg-crema border border-cacao/15 p-3 text-xs font-mono focus:outline-none focus:border-naranja"></textarea>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" id="btn-copy-order-wa" class="flex-1 py-2 rounded-lg bg-cacao text-crema text-xs font-bold">📋 Copiar Mensaje</button>
+          <a id="link-open-order-wa" href="#" target="_blank" rel="noopener noreferrer" class="flex-1 py-2 rounded-lg bg-cancha text-white text-xs font-bold text-center">📲 Abrir WhatsApp</a>
+        </div>
+      `);
+
+      const refreshMsg = () => {
+        const msg = buildMsg();
+        document.getElementById('wa-order-msg').value = msg;
+        document.getElementById('link-open-order-wa').href = `https://wa.me/?text=${encodeURIComponent(msg)}`;
+      };
+      refreshMsg();
+      ['pm-banco', 'pm-tel', 'pm-ci'].forEach(id => {
+        const inp = document.getElementById(id);
+        if (inp) inp.addEventListener('input', () => {
+          appState.pagoMovilInfo = {
+            banco: document.getElementById('pm-banco').value.trim(),
+            telefono: document.getElementById('pm-tel').value.trim(),
+            cedula: document.getElementById('pm-ci').value.trim()
+          };
+          saveState();
+          refreshMsg();
+        });
+      });
+      document.getElementById('btn-copy-order-wa').addEventListener('click', () => {
+        const ta = document.getElementById('wa-order-msg');
+        ta.select();
+        try { navigator.clipboard.writeText(ta.value); } catch (err) { document.execCommand('copy'); }
+        showToast('Mensaje copiado para WhatsApp');
+      });
+    }
+
     document.getElementById('pay-list').addEventListener('click', e => {
       if (e.target.classList.contains('toggle-pay')) {
         const order = appState.pedidos.find(p => p.id === e.target.dataset.id);
         if (order) { order.paid = !order.paid; saveState(); renderPagos(); renderDashboard(); }
+      } else if (e.target.classList.contains('wa-order-btn')) {
+        const order = appState.pedidos.find(p => p.id === e.target.dataset.id);
+        if (order) openWaOrderModal(order);
       }
     });
 
@@ -1889,9 +2950,10 @@
         </div>
       `);
       document.getElementById('btn-confirm-nw-pagos').addEventListener('click', () => {
+        snapshotCurrentWeek('Semana cerrada');
         appState.pedidos = appState.pedidos.filter(p => !p.paid);
         appState.weekKey = getMondayKey();
-        saveState(); closeModal(); renderPagos(); renderDashboard(); showToast('Nueva semana abierta en Pagos');
+        saveState(); closeModal(); renderPagos(); renderDashboard(); renderProyeccion(); showToast('Semana guardada en Historial y reiniciada');
       });
     });
 
@@ -2078,7 +3140,7 @@
 
     document.getElementById('btn-open-sheets').addEventListener('click', () => {
       const cur = getSheetsUrl();
-      openModal('☁️ Sincronizar con Google Sheets', `
+      openModal('☁️ Google Sheets y Respaldo Local', `
         <p class="text-xs text-cacao/70">Pega la URL de tu Google Apps Script (<code>/exec</code>) para sincronizar entre iPad y teléfono.</p>
         <input id="inp-sheets-url" type="url" value="${cur}" placeholder="https://script.google.com/macros/s/.../exec" class="w-full rounded-lg bg-crema border border-cacao/15 p-2 text-xs">
         <div class="flex flex-wrap justify-between items-center gap-2 pt-1">
@@ -2088,7 +3150,57 @@
             <button type="button" id="btn-save-sheets" class="px-4 py-2 rounded-lg bg-cancha text-white text-xs font-bold">Guardar y Subir</button>
           </div>
         </div>
+        <div class="pt-3 mt-2 border-t border-cacao/15 space-y-2">
+          <div class="text-xs font-bold text-cacao">💾 Respaldo Local (.json)</div>
+          <p class="text-[11px] text-cacao/65">Descarga una copia de todos tus datos o restáurala si se limpia el navegador.</p>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" id="btn-export-json" class="flex-1 py-2 px-3 rounded-lg bg-crema border border-cacao/15 text-cacao text-xs font-bold hover:bg-dorado/30 transition">⬇️ Exportar JSON</button>
+            <label class="flex-1 py-2 px-3 rounded-lg bg-naranja text-white text-xs font-bold text-center cursor-pointer hover:bg-naranja/90 transition">
+              ⬆️ Importar JSON
+              <input id="inp-import-json" type="file" accept=".json,application/json" class="hidden">
+            </label>
+          </div>
+        </div>
       `);
+      document.getElementById('btn-export-json').addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify(appState, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `kerikura_respaldo_${new Date().toISOString().slice(0, 10)}.json`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        showToast('Respaldo JSON descargado');
+      });
+      document.getElementById('inp-import-json').addEventListener('change', e => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = ev => {
+          try {
+            const data = JSON.parse(ev.target.result);
+            if (!data || typeof data !== 'object') throw new Error('JSON inválido');
+            appState = {
+              ...appState,
+              ...data,
+              pruebasLog: Array.isArray(data.pruebasLog) ? data.pruebasLog : [],
+              historialSemanas: Array.isArray(data.historialSemanas) ? data.historialSemanas : [],
+              pagoMovilInfo: { ...(appState.pagoMovilInfo || {}), ...(data.pagoMovilInfo || {}) },
+              proj: { ...appState.proj, ...(data.proj || {}) }
+            };
+            document.getElementById('global-bcv').value = appState.bcv;
+            saveState();
+            closeModal();
+            renderCurrentTab();
+            showToast('Respaldo JSON restaurado correctamente');
+          } catch (err) {
+            showToast('Error: el archivo JSON no es válido');
+          }
+        };
+        reader.readAsText(file);
+      });
       document.getElementById('btn-save-sheets').addEventListener('click', async () => {
         const u = document.getElementById('inp-sheets-url').value.trim();
         try { localStorage.setItem(SHEETS_URL_KEY, u); } catch (e) {}
@@ -2108,7 +3220,7 @@
       });
       document.getElementById('btn-disconnect-sheets').addEventListener('click', () => {
         try { localStorage.removeItem(SHEETS_URL_KEY); } catch (e) {}
-        updateSyncBadge('☁️ Conectar Sheets');
+        updateSyncBadge('☁️ Sync / Respaldo');
         closeModal();
         showToast('Desconectado de Google Sheets');
       });
@@ -2116,39 +3228,106 @@
 
     document.getElementById('btn-open-order').addEventListener('click', () => {
       const opts = appState.catalog.map(c => `<option value="${c.id}">${c.name} (${fmtUSD(c.priceUsd)})</option>`).join('');
-      openModal('+ Nuevo Pedido', `
-        <input id="ord-client" type="text" placeholder="Nombre del cliente" class="w-full rounded-lg bg-crema border border-cacao/15 p-2">
-        <select id="ord-prod" class="w-full rounded-lg bg-crema border border-cacao/15 p-2">${opts}</select>
-        <div class="grid grid-cols-2 gap-2">
-          <input id="ord-qty" type="number" min="1" value="1" class="rounded-lg bg-crema border border-cacao/15 p-2" placeholder="Cantidad">
-          <select id="ord-paid" class="rounded-lg bg-crema border border-cacao/15 p-2">
-            <option value="0">Por Cobrar</option>
-            <option value="1">Pagado</option>
-          </select>
+      const draftItems = [{ productId: appState.catalog[0]?.id || 'chispas', qty: 1 }];
+      openModal('+ Nuevo Pedido (Múltiples productos)', `
+        <input id="ord-client" type="text" placeholder="Nombre del cliente" class="w-full rounded-lg bg-crema border border-cacao/15 p-2 text-sm">
+        <div class="space-y-2 max-h-56 overflow-y-auto" id="ord-items-list"></div>
+        <button type="button" id="btn-ord-add-line" class="w-full py-1.5 rounded-lg bg-dorado/30 hover:bg-dorado/50 border border-dorado/70 text-cacao text-xs font-bold transition">+ Agregar otro producto</button>
+        <div class="p-3 rounded-xl bg-crema border border-cacao/15 flex items-center justify-between text-sm">
+          <div>
+            <span class="text-xs text-cacao/65 block">Total del pedido</span>
+            <strong id="ord-total-usd" class="font-display text-lg text-cereza tabular-nums">$0,00</strong>
+          </div>
+          <div class="text-right">
+            <span class="text-xs text-cacao/65 block">Al BCV (${fmtBs(appState.bcv)})</span>
+            <strong id="ord-total-bs" class="text-sm text-cacao tabular-nums">Bs. 0</strong>
+          </div>
         </div>
-        <button type="button" id="btn-save-order" class="w-full py-2 rounded-lg bg-cereza text-white font-bold">Guardar Pedido</button>
+        <select id="ord-paid" class="w-full rounded-lg bg-crema border border-cacao/15 p-2 text-sm">
+          <option value="0">Por Cobrar</option>
+          <option value="1">Pagado</option>
+        </select>
+        <button type="button" id="btn-save-order" class="w-full py-2.5 rounded-lg bg-cereza text-white font-bold text-sm">Guardar Pedido</button>
       `);
+
+      const listEl = document.getElementById('ord-items-list');
+      const updateOrderTotals = () => {
+        const totUsd = draftItems.reduce((s, d) => {
+          const p = appState.catalog.find(c => c.id === d.productId);
+          return s + (p ? p.priceUsd * d.qty : 0);
+        }, 0);
+        document.getElementById('ord-total-usd').textContent = fmtUSD(totUsd);
+        document.getElementById('ord-total-bs').textContent = fmtBs(ceil50(totUsd * appState.bcv));
+      };
+      const renderDraftLines = () => {
+        listEl.innerHTML = draftItems.map((d, idx) => `
+          <div class="flex items-center gap-1.5">
+            <select data-idx="${idx}" class="ord-line-prod flex-1 min-w-0 rounded-lg bg-crema border border-cacao/15 p-2 text-xs font-medium">
+              ${appState.catalog.map(c => `<option value="${c.id}" ${c.id === d.productId ? 'selected' : ''}>${c.name} (${fmtUSD(c.priceUsd)})</option>`).join('')}
+            </select>
+            <input data-idx="${idx}" type="number" min="1" value="${d.qty}" class="ord-line-qty w-16 rounded-lg bg-crema border border-cacao/15 p-2 text-xs font-bold text-center tabular-nums">
+            ${draftItems.length > 1 ? `<button type="button" data-idx="${idx}" class="ord-line-del w-8 h-8 rounded-lg bg-cereza/10 text-cereza font-bold hover:bg-cereza/20 shrink-0">×</button>` : ''}
+          </div>`).join('');
+        updateOrderTotals();
+      };
+      renderDraftLines();
+
+      document.getElementById('btn-ord-add-line').addEventListener('click', () => {
+        const nextCat = appState.catalog.find(c => !draftItems.some(d => d.productId === c.id)) || appState.catalog[0];
+        draftItems.push({ productId: nextCat.id, qty: 1 });
+        renderDraftLines();
+      });
+      listEl.addEventListener('change', e => {
+        const idx = parseInt(e.target.dataset.idx, 10);
+        if (e.target.classList.contains('ord-line-prod')) {
+          draftItems[idx].productId = e.target.value;
+          updateOrderTotals();
+        } else if (e.target.classList.contains('ord-line-qty')) {
+          draftItems[idx].qty = Math.max(1, parseInt(e.target.value, 10) || 1);
+          updateOrderTotals();
+        }
+      });
+      listEl.addEventListener('click', e => {
+        if (e.target.classList.contains('ord-line-del')) {
+          draftItems.splice(parseInt(e.target.dataset.idx, 10), 1);
+          renderDraftLines();
+        }
+      });
       document.getElementById('btn-save-order').addEventListener('click', () => {
         const client = document.getElementById('ord-client').value.trim() || 'Cliente';
-        const prod = appState.catalog.find(c => c.id === document.getElementById('ord-prod').value);
-        const qty = Math.max(1, parseInt(document.getElementById('ord-qty').value, 10) || 1);
         const paid = document.getElementById('ord-paid').value === '1';
+        const items = draftItems.map(d => {
+          const p = appState.catalog.find(c => c.id === d.productId);
+          return {
+            productId: p.id,
+            productName: p.name,
+            qty: d.qty,
+            priceUsd: p.priceUsd,
+            costUsd: p.costUsd
+          };
+        });
+        const totalUsd = items.reduce((s, it) => s + it.qty * it.priceUsd, 0);
+        const totalCostUsd = items.reduce((s, it) => s + it.qty * it.costUsd, 0);
+        const summaryName = items.length === 1
+          ? items[0].productName
+          : items.map(it => `${it.qty}× ${it.productName}`).join(' + ');
         appState.pedidos.unshift({
           id: 'p_' + Date.now(),
           date: new Date().toISOString().slice(0, 10),
           weekKey: getMondayKey(),
           client,
-          productId: prod.id,
-          productName: prod.name,
-          qty,
-          priceUsd: prod.priceUsd,
-          costUsd: prod.costUsd,
+          productId: items.length === 1 ? items[0].productId : 'multi',
+          productName: summaryName,
+          qty: items.length === 1 ? items[0].qty : 1,
+          priceUsd: items.length === 1 ? items[0].priceUsd : totalUsd,
+          costUsd: items.length === 1 ? items[0].costUsd : totalCostUsd,
+          items,
           paid
         });
         saveState();
         closeModal();
         renderCurrentTab();
-        showToast('Pedido guardado');
+        showToast(`Pedido guardado (${items.length} ${items.length === 1 ? 'producto' : 'productos'})`);
       });
     });
 
@@ -2403,10 +3582,11 @@
       const rec = appState.recipes.find(r => r.id === rid);
       if (!rec) return;
       const check = getRecipeStockCheck(rec, mult);
+      const mLbl = formatRecipeMultLabel(mult);
       if (!check.canMake) {
         const missingList = check.items.filter(i => !i.ok);
-        openModal(`⚠️ Stock insuficiente: ${rec.name} (${mult}x)`, `
-          <p class="text-xs text-cacao/75">No se descontó nada del inventario porque faltan estos ingredientes para preparar <strong>${mult}×</strong> tanda:</p>
+        openModal(`⚠️ Stock insuficiente: ${rec.name} (${mLbl})`, `
+          <p class="text-xs text-cacao/75">No se descontó nada del inventario porque faltan estos ingredientes para preparar <strong>${mLbl}</strong> tanda:</p>
           <div class="space-y-2 max-h-60 overflow-y-auto">
             ${missingList.map(m => `
               <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-cereza/10 border border-cereza/20 text-xs">
@@ -2436,7 +3616,7 @@
       }
 
       rec.ingredients.forEach(ing => {
-        deductFromInventory(ing.name, ing.usedQty * mult, ing.unit, `Receta: ${rec.name} (${mult}x)`);
+        deductFromInventory(ing.name, ing.usedQty * mult, ing.unit, `Receta: ${rec.name} (${mLbl})`);
       });
       appState.recetasRealizadas.unshift({
         id: 'done_' + Date.now(),
@@ -2447,7 +3627,7 @@
       });
       saveState();
       renderRecipes();
-      showToast(`🎉 ¡${rec.name} (${mult}x) realizada! Ingredientes descontados del inventario.`);
+      showToast(`🎉 ¡${rec.name} (${mLbl}) realizada! Ingredientes descontados del inventario.`);
     }
 
     function openAddInvModal(editId = null) {
